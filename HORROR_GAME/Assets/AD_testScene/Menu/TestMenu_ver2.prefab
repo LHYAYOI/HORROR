@@ -116,6 +116,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UwasaMenuManager
   m_objects: {fileID: 5287094069894911580}
   m_animator: {fileID: 2961926215372881485}
+  m_menuAnimator: {fileID: 8214881904729673974}
+  m_menuClip: {fileID: 7400000, guid: a01d3b687429cca4a97291c7aa026f6d, type: 2}
   m_texts:
   - {fileID: 2522089476704886764}
   - {fileID: 8674293214376800903}
@@ -946,7 +948,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3608554683935082649}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 679a44ee330a4764a846c6cfd27d92a9, type: 3}
   m_Name: 
@@ -2437,7 +2439,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6634934412412648133}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 1a2762bef045cdf4ca0ebaebc001c142, type: 2}
   m_CullingMode: 0

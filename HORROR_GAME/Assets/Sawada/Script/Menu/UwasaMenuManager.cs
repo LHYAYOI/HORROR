@@ -1,80 +1,104 @@
-using NUnit.Framework;
-using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.UI;
 using System.Collections.Generic;
 using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class UwasaMenuManager : MonoBehaviour
 {
     [SerializeField] private GameObject m_objects;
-    private bool m_viewMode = false;
     [SerializeField] private Animator m_animator;
-
     [SerializeField] private List<TextMeshProUGUI> m_texts;
-    private float m_timer = 0f;
 
-    private void Start()
+    [Header("menu.animの区間再生（未設定なら従来のスマートフォン表示）")]
+    [SerializeField] private Animator m_menuAnimator;
+    [SerializeField] private AnimationClip m_menuClip;
+
+    private const float OpenEndFrame = 31f;
+    private const float CloseStartFrame = 79f;
+    private const float CloseEndFrame = 102f;
+
+    private enum MenuState { Hidden, Opening, Visible, Closing }
+    private MenuState m_state;
+    private bool m_viewMode;
+    private bool m_useMenuClip;
+    private float m_frame;
+
+    private void Awake()
     {
-        m_objects.SetActive(false);
+        m_useMenuClip = m_menuAnimator != null && m_menuClip != null;
+        if (m_useMenuClip)
+        {
+            // SampleAnimationだけで値を適用し、Animatorの自動再生による上書きを防ぐ。
+            m_menuAnimator.enabled = false;
+            if (m_animator != null && m_animator != m_menuAnimator)
+                m_animator.enabled = false;
+        }
+    }
 
-        //foreach (var item in m_texts)
-        //{
-        //    item.color = new(1f, 1f, 1f, 0f);
-        //}
-        //m_timer = 0f;
-        //Debug.Log("reset");
+    private void OnEnable()
+    {
+        m_viewMode = false;
+        m_state = MenuState.Hidden;
+        m_frame = 0f;
+        if (m_useMenuClip) SampleFrame();
+        if (m_objects != null) m_objects.SetActive(false);
     }
 
     private void Update()
     {
-        if (Keyboard.current.tabKey.wasPressedThisFrame)
-        {
+        if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
             SetView();
-        }
-
-        // 再生終了後の処理
-        if (IsAnimationFinished("Base Layer.PullSmartPhone"))
-        {
-            //foreach (var item in m_texts)
-            //{
-            //    float alpha = m_timer * 8;
-            //    alpha = alpha > 1f ? 1f : alpha;
-            //    item.color = new(1f, 1f, 1f, alpha);
-            //}
-            //Debug.Log("加算中");
-            //m_timer += Time.deltaTime;
-        }
     }
 
-    // 表示非表示
-    public void SetView()
+    private void LateUpdate()
     {
-        // m_objectsの表示非表示
-        m_viewMode = !m_viewMode;
-        m_objects.SetActive(m_viewMode);
+        if (!m_useMenuClip || (m_state != MenuState.Opening && m_state != MenuState.Closing))
+            return;
 
-        // m_animatorの実行
-        if (m_viewMode)
-            m_animator.SetTrigger("PullSmartPhone");
+        float endFrame = m_state == MenuState.Opening ? OpenEndFrame : CloseEndFrame;
+        m_frame = Mathf.Min(endFrame, m_frame + Time.unscaledDeltaTime * m_menuClip.frameRate);
+        SampleFrame();
+        if (m_frame < endFrame) return;
+
+        if (m_state == MenuState.Opening)
+            m_state = MenuState.Visible; // 31フレームの画像・α値をそのまま保持。
         else
         {
-            //m_animator.SetTrigger("RemoveSmartPhone");
-
-            //foreach (var item in m_texts)
-            //{
-            //    item.color = new(1f, 1f, 1f, 0f);
-            //}
-            //m_timer = 0f;
-            //Debug.Log("reset");
+            m_state = MenuState.Hidden;
+            m_objects.SetActive(false); // 102フレームを反映してから非表示。
         }
     }
 
-    // 再生中かどうか
-    private bool IsAnimationFinished(string stateName, int layer = 0)
+    // TabまたはButtonのOnClickから表示を切り替える。
+    public void SetView()
     {
-        AnimatorStateInfo state = m_animator.GetCurrentAnimatorStateInfo(layer);
+        if (m_objects == null) return;
+        m_viewMode = !m_viewMode;
 
-        return state.IsName(stateName) && state.normalizedTime >= 0.8f;
+        if (!m_useMenuClip)
+        {
+            // menu.animを割り当てていない既存Prefabの表示方法を維持する。
+            m_objects.SetActive(m_viewMode);
+            if (m_viewMode && m_animator != null)
+                m_animator.SetTrigger("PullSmartPhone");
+            return;
+        }
+
+        m_objects.SetActive(true);
+        m_frame = m_viewMode ? 0f : CloseStartFrame;
+        m_state = m_viewMode ? MenuState.Opening : MenuState.Closing;
+        SampleFrame();
+    }
+
+    private void SampleFrame()
+    {
+        m_menuClip.SampleAnimation(m_menuAnimator.gameObject, m_frame / m_menuClip.frameRate);
+    }
+
+    private void OnDisable()
+    {
+        m_viewMode = false;
+        m_state = MenuState.Hidden;
+        if (m_objects != null) m_objects.SetActive(false);
     }
 }
