@@ -69,7 +69,10 @@ public class PlayerController : MonoBehaviour
 
     public void IncreaseHideRate() 
     {
-        m_hideSpotController.IncreaseFindRate();
+        if (m_hideSpotController != null)
+        {
+            m_hideSpotController.IncreaseFindRate();
+        }
     }
 
     public void SetHideSpot(HideSpotController controller) 
@@ -447,6 +450,18 @@ public class PlayerController : MonoBehaviour
         CursorManager.instance.EnableCursor();
         GetHideAnimator().SetTrigger("StartFade");
         GetStateMachine().ChangeState("NormalState");
+    }
+
+    public bool IsCheckingHideByEnemy()
+    {
+        EnemyManager manager = GetEnemyManager();
+
+        if (manager == null)
+        {
+            return false;
+        }
+
+        return manager.IsCheckingHidePlayer();
     }
 
     public bool IsSameAreaWithEnemy()

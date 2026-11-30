@@ -31,7 +31,7 @@ public class HideState:StateBase
         CursorManager.instance.EnableCrossHair();
         CursorManager.instance.ChangeCursorImage(CURSOR_TYPE.DEFAULT);
 
-        if (!m_controller.IsSameAreaWithEnemy()) 
+        if (!m_controller.IsCheckingHideByEnemy()) 
         {
             if (Input.GetMouseButtonDown(0))
             {

@@ -35,7 +35,10 @@ public class HideSpotController : MonoBehaviour, IPressable
 
         m_player.SetFindRate(m_findRate);
 
-        m_enemyManager.AutoMove();
+        if (m_enemyManager != null)
+        {
+            m_enemyManager.OnPlayerHide();
+        }
     }
 
     public void OnReleased()
