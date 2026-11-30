@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -21,6 +22,7 @@ public class EnemyObject : MonoBehaviour
     void Start()
     {
         m_enemyStateMachine = GetComponent<StateMachine>();
+        Debug.Log(m_enemyStateMachine);
     }
 
     private void Update()
@@ -68,6 +70,8 @@ public class EnemyObject : MonoBehaviour
         {
             return false;
         }
+
+        Debug.Log(x+" "+y);
 
         MapData mapData = m_areaManager.GetMapData();
         Vector2Int destination = new Vector2Int(x, y);
@@ -174,7 +178,7 @@ public class EnemyObject : MonoBehaviour
         }
 
         // 移動先を更新
-        //Debug.Log($"E: {m_currentAreaIndex} -> {nextPosition}");
+        Debug.Log($"E: {m_currentAreaIndex} -> {nextPosition}");
         m_currentAreaIndex = nextPosition;
 
 
@@ -187,29 +191,29 @@ public class EnemyObject : MonoBehaviour
 
                 if (m_playerState.GetCurrentState().name != "HideState")
                 {
-                    Debug.Log("hit: " + name);
+                    Debug.Log("kill");
                     m_playerController.KillPlayer();
                 }
                 else 
                 {
-
                     //確率で殺す殺さない
+                    int hideRate = (int)(m_playerController.GetFindRate() * 100);
 
-                    float hideRate = m_areaManager.GetMapData().GetArea(m_currentAreaIndex).GetHidePlace().GetFindRate();
+                    int randomValue = UnityEngine.Random.Range(0, 100);
 
-                    float randomValue = UnityEngine.Random.Range(0f, 1f);
+                    //心臓バクバクならす
+                    AudioManagerHamada.instance.Play("HeartSound");
 
                     if (randomValue <= hideRate)
                     {   //殺す
-                        Debug.Log("一旦待つ");
-                        m_playerController.KillPlayer();
+                        StartCoroutine(KillPlayer());
                     }
                     else 
                     {
                         //殺さないならスタンドバイステートに移行
+                        Debug.Log("一旦待つ");
                         m_enemyStateMachine.ChangeState("StandbyState_Time");
                     }
-
                 }
             }
             else
@@ -217,12 +221,14 @@ public class EnemyObject : MonoBehaviour
                 NextPositionDecide();
             }
         }
-
-
-        Debug.Log($"E: {m_areaManager.GetMapData().GetArea(m_currentAreaIndex).name} {m_currentAreaIndex}");
-        //Debug.Log("Pのposi:target: " + m_playerController.GetCurrentIndex() + " : " + m_targetPosition);
     }
 
+
+    private IEnumerator KillPlayer() 
+    {
+        yield return new WaitForSeconds(1.0f);
+        m_playerController.KillPlayer();
+    }
 
     // Playerが視界にいるのか?
     public bool CheckPlayerInSight()
@@ -292,5 +298,10 @@ public class EnemyObject : MonoBehaviour
                 loopNum++;
             }
         }
+    }
+
+    public Vector2Int GetCurrentAreaIndex()
+    {
+        return m_currentAreaIndex;
     }
 }

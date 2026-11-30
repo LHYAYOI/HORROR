@@ -1,10 +1,12 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 public class HideSpotController : MonoBehaviour, IPressable
 {
     [SerializeField] HidePlaceType m_hidePlaceType;
+
+    EnemyManager m_enemyManager;
     Animator m_animator;
     PlayerController m_player;
 
@@ -16,11 +18,14 @@ public class HideSpotController : MonoBehaviour, IPressable
 
         m_animator = GameObject.Find("FadeImage").GetComponent<Animator>();
 
+        m_enemyManager = FindFirstObjectByType<EnemyManager>();
     }
 
     public void OnPressed()
     {
         AudioManagerHamada.instance.Play("Hide");
+
+        m_player.SetHideSpot(this);
 
         m_player.ChangeSate("HideState");
 
@@ -28,16 +33,22 @@ public class HideSpotController : MonoBehaviour, IPressable
 
         HidePlaceUIController.instance.SetCurrentHidePlaceType(m_hidePlaceType);
 
-        IncreaseFindRate(0.2f);
-
         m_player.SetFindRate(m_findRate);
+
+        m_enemyManager.AutoMove();
     }
 
     public void OnReleased()
     {
     }
 
-    public void IncreaseFindRate(float IncreaseRate) 
+    public void IncreaseFindRate() 
+    {
+        Debug.Log("ç¢ºç‡å¤‰å‹•");
+        FindRateChanger(0.2f);
+    }
+
+    public void FindRateChanger(float IncreaseRate) 
     {
         m_findRate += IncreaseRate;
 
@@ -47,7 +58,7 @@ public class HideSpotController : MonoBehaviour, IPressable
         }
     }
 
-    //Œ©‚Â‚©‚éŠm—¦æ“¾
+    //è¦‹ã¤ã‹ã‚‹ç¢ºç‡å–å¾—
     public float GetFindRate() 
     {
         return m_findRate;
