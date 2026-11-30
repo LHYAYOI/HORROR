@@ -5,6 +5,7 @@ using UnityEngine.UIElements.Experimental;
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] StateMachine m_StateMachine;
+    [SerializeField] UwasaMenuManager m_MenuManager;
     [SerializeField] Animator m_hideAnimator;
     [SerializeField] Animator m_gameOverAnimation;
     [SerializeField] SceneLoader m_sceneLoader;
@@ -100,7 +101,7 @@ public class PlayerController : MonoBehaviour
 
     public void InteractionHandler()
     {
-        if (m_isDead) 
+        if (m_isDead || m_MenuManager.GetViewFlag()) 
         {
             return;
         }
@@ -146,7 +147,7 @@ public class PlayerController : MonoBehaviour
     // カメラがオンの状態で、カメラに映っているカイを捕獲する処理
     public void CaptureKaiProcess()
     {
-        if (m_isDead)
+        if (m_isDead || m_MenuManager.GetViewFlag())
         {
             return;
         }
@@ -216,7 +217,7 @@ public class PlayerController : MonoBehaviour
 
     private void CoolDownCaptureProcess() 
     {
-        if (!m_captureCoolDown) 
+        if (!m_captureCoolDown || m_MenuManager.GetViewFlag()) 
         {
             return;
         }
@@ -236,7 +237,7 @@ public class PlayerController : MonoBehaviour
 
     public void MoveRayHandler() 
     {
-        if (m_isDead)
+        if (m_isDead || m_MenuManager.GetViewFlag())
         {
             return;
         }
@@ -286,7 +287,7 @@ public class PlayerController : MonoBehaviour
 
     private void TryMove(Vector2Int direction)
     {
-        if (m_isDead) 
+        if (m_isDead || m_MenuManager.GetViewFlag()) 
         {
             return;
         }

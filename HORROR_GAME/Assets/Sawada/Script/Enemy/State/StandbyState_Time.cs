@@ -49,8 +49,6 @@ public class StandbyState_Time : EnemyStateBase
 
         if (m_time <= m_timer)
         {
-            Debug.Log("eeeeeeeeeeeeeeee");
-
             m_enemyManager.GetPlayerController().ExitHideState();
 
             m_enemyManager.GetPlayerController().IncreaseHideRate();
@@ -93,19 +91,22 @@ public class StandbyState_Time : EnemyStateBase
 
         List<AreaController> list = m_stateOwner.GetComponent<EnemyController>().GetWarpPointList();
 
-        float maxDistance = 0;
+        Vector2Int warpPoint = m_stateOwner.GetComponent<EnemyObject>().GetCurrentAreaIndex();
 
-        Vector2Int warpPoint = m_stateOwner.GetComponent<EnemyObject>().GetCurrentAreaIndex(); 
+        float maxDistance = -1f;
 
-        foreach (AreaController area in list) 
+        foreach (AreaController area in list)
         {
-            float distance = Mathf.Abs((area.GetAreaPosition().x + area.GetAreaPosition().y) - (playerIndex.x + playerIndex.y));
+            if (area == null) continue;
 
-            //最長距離更新
+            Vector2Int areaPos = area.GetAreaPosition();
+            // マンハッタン距離（グリッド上の歩数）
+            float distance = Mathf.Abs(areaPos.x - playerIndex.x) + Mathf.Abs(areaPos.y - playerIndex.y);
+
             if (maxDistance < distance)
             {
                 maxDistance = distance;
-                warpPoint = area.GetAreaPosition();
+                warpPoint = areaPos;
             }
         }
 
