@@ -26,6 +26,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] Vector2Int m_startPosition;
     Vector2Int m_currentAreaIndex;
 
+    HideSpotController m_hideSpotController;
+
     bool m_interactedKai = false;
 
     bool m_isDead = false;
@@ -54,8 +56,6 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        MoveRayHandler();
-
         CaptureKaiProcess();
 
         CoolDownCaptureProcess();
@@ -65,6 +65,19 @@ public class PlayerController : MonoBehaviour
             KillPlayer();
         }
 
+    }
+
+    public void IncreaseHideRate() 
+    {
+        if (m_hideSpotController != null)
+        {
+            m_hideSpotController.IncreaseFindRate();
+        }
+    }
+
+    public void SetHideSpot(HideSpotController controller) 
+    {
+        m_hideSpotController = controller;
     }
 
     public bool InteractedWithKai()
@@ -133,6 +146,11 @@ public class PlayerController : MonoBehaviour
     // カメラがオンの状態で、カメラに映っているカイを捕獲する処理
     public void CaptureKaiProcess()
     {
+        if (m_isDead)
+        {
+            return;
+        }
+
         if (m_cameraController.GetCameraOnOffState() != CAMERA_ON_OFF_STATE.ON || m_captureCoolDown)
         {
             m_captureTimer = 0;
@@ -150,7 +168,7 @@ public class PlayerController : MonoBehaviour
             {
                 KaiControler KaiController = interactedObject.transform.GetComponent<KaiControler>();
 
-                if (!KaiController.WasShot())
+                if (!KaiController.IsCaptured())
                 {
                     m_captureTimer += Time.deltaTime;
 
@@ -218,6 +236,11 @@ public class PlayerController : MonoBehaviour
 
     public void MoveRayHandler() 
     {
+        if (m_isDead)
+        {
+            return;
+        }
+
         Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         RaycastHit hit;
 
@@ -321,6 +344,11 @@ public class PlayerController : MonoBehaviour
         return m_hideAnimator;
     }
 
+    public EnemyManager GetEnemyManager()
+    {
+        return m_enemyManager;
+    }
+
     public void SetFindRate(float rate)
     {
         m_currentFindRate = rate;
@@ -413,5 +441,69 @@ public class PlayerController : MonoBehaviour
         }
 
         m_sceneLoader.LoadGameOverSceneWithFade();
+    }
+
+    public void ExitHideState() 
+    {
+        AudioManagerHamada.instance.Play("Hide");
+
+        CursorManager.instance.EnableCursor();
+        GetHideAnimator().SetTrigger("StartFade");
+        GetStateMachine().ChangeState("NormalState");
+    }
+
+    public bool IsCheckingHideByEnemy()
+    {
+        EnemyManager manager = GetEnemyManager();
+
+        if (manager == null)
+        {
+            return false;
+        }
+
+        return manager.IsCheckingHidePlayer();
+    }
+
+    public bool IsSameAreaWithEnemy()
+    {
+        EnemyObject enemyObject = GetEnemyObject();
+
+        if (enemyObject == null)
+        {
+            return false;
+        }
+
+        if (GetCurrentIndex() == enemyObject.GetCurrentAreaIndex())
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private EnemyObject GetEnemyObject()
+    {
+        EnemyManager manager = GetEnemyManager();
+
+        if (manager == null)
+        {
+            return null;
+        }
+
+        GameObject enemy = manager.GetEnemyObject();
+
+        if (enemy == null)
+        {
+            return null;
+        }
+
+        EnemyObject enemyObject = enemy.GetComponent<EnemyObject>();
+
+        if (enemyObject == null)
+        {
+            return null;
+        }
+
+        return enemyObject;
     }
 }
