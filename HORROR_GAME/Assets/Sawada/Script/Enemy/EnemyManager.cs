@@ -41,6 +41,43 @@ public class EnemyManager : MonoBehaviour
         }
     }
 
+    // プレイヤーが隠れた時の処理
+    public void OnPlayerHide()
+    {
+        foreach (GameObject enemy in m_spawnedEnemyList)
+        {
+            EnemyObject enemyObject = enemy.GetComponent<EnemyObject>();
+
+            // Enemyに見つかった状態で隠れた場合、確率判定または数秒待機に入る
+            if (enemyObject.IsPlayerInSight())
+            {
+                enemyObject.JudgeHidePlayer();
+                enemyObject.SetPositionFromPlayer();
+                continue;
+            }
+
+            // 見つかっていない状態で隠れた場合は通常通り移動
+            EnemyStateBase currentState = (EnemyStateBase)enemy.GetComponent<StateMachine>().GetCurrentState();
+            currentState.AutoMove();
+            enemyObject.SetPositionFromPlayer();
+        }
+    }
+
+    // いずれかのEnemyが隠れ場所を確認中か
+    public bool IsCheckingHidePlayer()
+    {
+        foreach (GameObject enemy in m_spawnedEnemyList)
+        {
+            EnemyObject enemyObject = enemy.GetComponent<EnemyObject>();
+            if (enemyObject != null && enemyObject.IsCheckingHidePosition())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // 始めて怪異と触れた時
     public void FarstEncount()
     {

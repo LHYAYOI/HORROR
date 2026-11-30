@@ -32,6 +32,14 @@ public class StandbyState_Time : EnemyStateBase
     public override void EnterState()
     {
         m_timer = 0.0f;
+        if (m_enemyManager == null)
+        {
+            m_enemyManager = m_stateOwner.GetComponent<EnemyController>().GetEnemyManager();
+        }
+        if (m_object == null)
+        {
+            m_object = m_stateOwner.GetComponent<EnemyObject>();
+        }
         Debug.Log(m_enemyManager);
     }
 
@@ -66,7 +74,10 @@ public class StandbyState_Time : EnemyStateBase
 
     public override void ExitState()
     {
-
+        if (m_object != null)
+        {
+            m_object.ResetHideCheckFlag();
+        }
     }
 
     public override void InitEnemyState(GameObject enemyObject)
