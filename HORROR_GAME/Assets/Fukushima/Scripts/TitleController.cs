@@ -1,6 +1,8 @@
+using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.Collections.Generic;
 
 public class TitleController : MonoBehaviour
 {
@@ -18,6 +20,7 @@ public class TitleController : MonoBehaviour
 
     [Header("シーン遷移")]
     [SerializeField] private Image m_backgroundImage;
+    [SerializeField] private List<Image> m_alphaImage;
 
     private static readonly int MaskPowerId = Shader.PropertyToID("_Mask_Power");
     private const float MaskTransitionDuration = 5f;
@@ -33,11 +36,7 @@ public class TitleController : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
 
         // Materialを複製して適応
-        if (m_backgroundImage == null)
-        {
-            return;
-        }
-
+        if (m_backgroundImage == null) return;
         m_backgroundMaterial = Instantiate(m_backgroundImage.material);
         m_backgroundImage.material = m_backgroundMaterial;
     }
@@ -50,14 +49,25 @@ public class TitleController : MonoBehaviour
             return;
         }
 
+        // MaskPower変える
         m_transitionElapsed += Time.deltaTime;
         float progress = Mathf.Clamp01(m_transitionElapsed / MaskTransitionDuration);
-        m_backgroundMaterial.SetFloat(
-            MaskPowerId, Mathf.Lerp(m_initialMaskPower, 0f, progress));
+        m_backgroundMaterial.SetFloat(MaskPowerId, Mathf.Lerp(m_initialMaskPower, 0f, progress));
+
+        // m_alphaImageのアルファ値を変える
+        foreach (var image in m_alphaImage)
+        {
+            if (image != null)
+            {
+                var color = image.color;
+                color.a = Mathf.Lerp(1f, 0f, progress);
+                image.color = color;
+            }
+        }
 
         if (progress >= 1f)
         {
-            m_seniFlag = false;
+            StartGame();
         }
     }
 
