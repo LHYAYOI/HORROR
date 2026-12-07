@@ -1,4 +1,3 @@
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -20,6 +19,12 @@ public class TitleController : MonoBehaviour
     [Header("ƒV[ƒ“‘JˆÚ")]
     [SerializeField] private Image m_backgroundImage;
 
+    private static readonly int MaskPowerId = Shader.PropertyToID("_Mask_Power");
+    private const float MaskTransitionDuration = 5f;
+
+    private Material m_backgroundMaterial;
+    private float m_initialMaskPower;
+    private float m_transitionElapsed;
     private bool m_seniFlag = false;
 
     private void Start()
@@ -28,21 +33,32 @@ public class TitleController : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
 
         // Material‚ð•¡»‚µ‚Ä“K‰ž
-        m_backgroundImage.material = Instantiate(m_backgroundImage.material);
-    }
-
-    private void Update()
-    {
-        if (!m_enableKeyboardStartFlag || m_loadingFlag)
+        if (m_backgroundImage == null)
         {
             return;
         }
 
-        // false‚È‚ç‘JˆÚ‰æ–Ê‚É‚µ‚È‚¢
-        if (!m_seniFlag) return;
+        m_backgroundMaterial = Instantiate(m_backgroundImage.material);
+        m_backgroundImage.material = m_backgroundMaterial;
+    }
 
-        // ‚±‚±‚ÅMaskPower‚ð5•b‚©‚¯‚Ä0‚É‚·‚é‚æ‚¤‚É‚·‚é
-        //m_backgroundImage.material.
+    private void Update()
+    {
+        if (!m_enableKeyboardStartFlag || !m_seniFlag ||
+            m_loadingFlag || m_backgroundMaterial == null)
+        {
+            return;
+        }
+
+        m_transitionElapsed += Time.deltaTime;
+        float progress = Mathf.Clamp01(m_transitionElapsed / MaskTransitionDuration);
+        m_backgroundMaterial.SetFloat(
+            MaskPowerId, Mathf.Lerp(m_initialMaskPower, 0f, progress));
+
+        if (progress >= 1f)
+        {
+            m_seniFlag = false;
+        }
     }
 
     public void StartGame()
@@ -69,7 +85,23 @@ public class TitleController : MonoBehaviour
 
     public void GameSeni()
     {
+        if (m_seniFlag || m_loadingFlag || m_backgroundMaterial == null ||
+            !m_backgroundMaterial.HasProperty(MaskPowerId))
+        {
+            return;
+        }
+
+        m_initialMaskPower = m_backgroundMaterial.GetFloat(MaskPowerId);
+        m_transitionElapsed = 0f;
         m_seniFlag = true;
+    }
+
+    private void OnDestroy()
+    {
+        if (m_backgroundMaterial != null)
+        {
+            Destroy(m_backgroundMaterial);
+        }
     }
 
     public void QuitGame()
