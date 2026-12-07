@@ -32,6 +32,15 @@ public class ChatPrologueController : MonoBehaviour
     [Header("UI")]
     [SerializeField] private GameObject m_nextHintObject;
 
+    [Header("スキップ設定")]
+    [SerializeField] private GameObject m_skipHintObject;
+
+    // ゲーム実行中のプロローグ閲覧回数
+    private static int m_viewCount;
+
+    // スキップ可能か
+    private bool m_canSkipFlag;
+
     [Header("画面切り替えフェード")]
     [SerializeField] private CanvasGroup m_transitionFadeCanvasGroup;
 
@@ -47,6 +56,15 @@ public class ChatPrologueController : MonoBehaviour
 
     private readonly Dictionary<RectTransform, Vector2> m_defaultPositionTable =
         new Dictionary<RectTransform, Vector2>();
+
+    /// <summary>
+    /// ゲーム実行開始時に閲覧回数をリセットする。
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetViewCount()
+    {
+        m_viewCount = 0;
+    }
 
     private void Start()
     {
@@ -70,6 +88,25 @@ public class ChatPrologueController : MonoBehaviour
         SetupChatItems();
         ShowFirstMessage();
         SetNextHintActive(true);
+
+        // プロローグ閲覧回数を加算
+        m_viewCount++;
+
+        // 2回目以降ならスキップ可能
+        m_canSkipFlag = m_viewCount >= 2;
+
+        // スキップUIの表示設定
+        if (m_skipHintObject != null)
+        {
+            m_skipHintObject.SetActive(m_canSkipFlag);
+        }
+
+        // 後半テキストにもスキップ設定を共有
+        if (m_storySequenceController != null)
+        {
+            m_storySequenceController.SetSkipEnabled(m_canSkipFlag);
+        }
+
     }
 
     private void Update()
@@ -79,6 +116,15 @@ public class ChatPrologueController : MonoBehaviour
             return;
         }
 
+        // スキップ入力
+        if (m_canSkipFlag &&
+            Input.GetKeyDown(KeyCode.Escape))
+        {
+            SkipPrologue();
+            return;
+        }
+
+        // 通常のメッセージ送り
         if (Input.GetMouseButtonDown(0) ||
             Input.GetKeyDown(KeyCode.Space) ||
             Input.GetKeyDown(KeyCode.Return))
@@ -357,6 +403,33 @@ public class ChatPrologueController : MonoBehaviour
 
         // 一番下にスクロール
         m_scrollRect.verticalNormalizedPosition = 0.0f;
+    }
+
+    /// <summary>
+    /// プロローグをスキップする。
+    /// </summary>
+    private void SkipPrologue()
+    {
+        if (m_storySequenceController == null)
+        {
+            return;
+        }
+
+        if (!m_storySequenceController.TrySkipSequence())
+        {
+            return;
+        }
+
+        m_enableInputFlag = false;
+
+        SetNextHintActive(false);
+
+        if (m_skipHintObject != null)
+        {
+            m_skipHintObject.SetActive(false);
+        }
+
+        enabled = false;
     }
 
     private void StartStory()

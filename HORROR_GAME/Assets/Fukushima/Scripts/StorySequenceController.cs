@@ -41,6 +41,11 @@ public class StorySequenceController : MonoBehaviour
     private List<StoryMessageData> m_messageDataList =
         new List<StoryMessageData>();
 
+    [Header("スキップ設定")]
+    [SerializeField] private GameObject m_skipHintObject;
+
+    private bool m_canSkipFlag;
+
     [SerializeField, Min(0.01f)]
     private float m_characterInterval = 0.03f;
 
@@ -92,6 +97,16 @@ public class StorySequenceController : MonoBehaviour
             return;
         }
 
+
+        // スキップ入力
+        if (m_canSkipFlag &&
+            Input.GetKeyDown(KeyCode.Escape))
+        {
+            TrySkipSequence();
+            return;
+        }
+
+        // 通常の文章送り
         if (Input.GetMouseButtonDown(0) ||
             Input.GetKeyDown(KeyCode.Space) ||
             Input.GetKeyDown(KeyCode.Return))
@@ -253,6 +268,50 @@ public class StorySequenceController : MonoBehaviour
         SetNextHintActive(true);
     }
 
+    /// <summary>
+    /// 文章をスキップして次のシーンへ遷移する。
+    /// </summary>
+    public bool TrySkipSequence()
+    {
+        if (!m_canSkipFlag || m_loadingFlag)
+        {
+            return false;
+        }
+
+        if (m_nextSceneReference == null ||
+            !m_nextSceneReference.HasSceneFlag())
+        {
+            Debug.LogError(
+                "スキップ先のシーンが未設定です。");
+
+            return false;
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(
+            m_nextSceneReference.GetScenePath()))
+        {
+            Debug.LogError(
+                "スキップ先のシーンを読み込めません。");
+
+            return false;
+        }
+
+        // 文字送りの停止
+        if (m_typingCoroutine != null)
+        {
+            StopCoroutine(m_typingCoroutine);
+            m_typingCoroutine = null;
+        }
+
+        m_typingFlag = false;
+
+        // 既存のシーン遷移処理を使用
+        LoadNextScene();
+
+        return true;
+    }
+
+
     private void LoadNextScene()
     {
         if (m_nextSceneReference == null ||
@@ -278,7 +337,10 @@ public class StorySequenceController : MonoBehaviour
         m_loadingFlag = true;
         SetNextHintActive(false);
 
-        //yield return FadeOut();
+        if (m_skipHintObject != null)
+        {
+            m_skipHintObject.SetActive(false);
+        }
 
         yield return FadeCanvasGroup(
             m_fadeCanvasGroup,
@@ -373,6 +435,14 @@ public class StorySequenceController : MonoBehaviour
         }
 
         m_nextHintObject.SetActive(activeFlag);
+    }
+
+    /// <summary>
+    /// スキップ可能かどうかを設定する。
+    /// </summary>
+    public void SetSkipEnabled(bool canSkipFlag)
+    {
+        m_canSkipFlag = canSkipFlag;
     }
 
     private bool ValidateSettings()

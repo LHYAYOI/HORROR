@@ -3,16 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\assets\\fukushima\\scripts\\chatprologuecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\assets\\fukushima\\scripts\\storysequencecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|solutionrelative:assets\\fukushima\\scripts\\storysequencecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|c:\\users\\ths31379\\onedrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\github\\horror\\horror_game\\assets\\fukushima\\scripts\\chatprologuecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|solutionrelative:assets\\fukushima\\scripts\\chatprologuecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|c:\\users\\ths31379\\onedrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\github\\horror\\horror_game\\assets\\fukushima\\scripts\\nexthint.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\assets\\fukushima\\scripts\\nexthint.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|solutionrelative:assets\\fukushima\\scripts\\nexthint.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|c:\\users\\ths31379\\onedrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\github\\horror\\horror_game\\assets\\fukushima\\scripts\\storysequencecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|solutionrelative:assets\\fukushima\\scripts\\storysequencecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{411FC214-6FC2-7538-03FA-32CBAEEA5BA8}|Assembly-CSharp.csproj|C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\assets\\sawada\\script\\enemy\\state\\standbystate_time.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -245,7 +245,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 6,
+          "SelectedChildIndex": 5,
           "Children": [
             {
               "$type": "Bookmark",
@@ -257,7 +257,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "NextHint.cs",
               "DocumentMoniker": "C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\Assets\\Fukushima\\Scripts\\NextHint.cs",
               "RelativeDocumentMoniker": "Assets\\Fukushima\\Scripts\\NextHint.cs",
@@ -265,8 +265,7 @@
               "RelativeToolTip": "Assets\\Fukushima\\Scripts\\NextHint.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAACMAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-07T01:25:59.192Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-07T01:25:59.192Z"
             },
             {
               "$type": "Document",
@@ -294,26 +293,26 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 0,
               "Title": "StorySequenceController.cs",
               "DocumentMoniker": "C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\Assets\\Fukushima\\Scripts\\StorySequenceController.cs",
               "RelativeDocumentMoniker": "Assets\\Fukushima\\Scripts\\StorySequenceController.cs",
               "ToolTip": "C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\Assets\\Fukushima\\Scripts\\StorySequenceController.cs",
               "RelativeToolTip": "Assets\\Fukushima\\Scripts\\StorySequenceController.cs",
-              "ViewState": "AgIAAOoAAAAAAAAAAAAmwPcAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAEIBAAAAAAAAAAAAwEoBAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-09-13T06:22:45.848Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "ChatPrologueController.cs",
               "DocumentMoniker": "C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\Assets\\Fukushima\\Scripts\\ChatPrologueController.cs",
               "RelativeDocumentMoniker": "Assets\\Fukushima\\Scripts\\ChatPrologueController.cs",
               "ToolTip": "C:\\Users\\ths31379\\OneDrive - nkz.ac.jp\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\GitHub\\HORROR\\HORROR_GAME\\Assets\\Fukushima\\Scripts\\ChatPrologueController.cs",
               "RelativeToolTip": "Assets\\Fukushima\\Scripts\\ChatPrologueController.cs",
-              "ViewState": "AgIAAA0AAAAAAAAAAAAAAB0AAAA5AAAAAAAAAA==",
+              "ViewState": "AgIAAJABAAAAAAAAAAAYwKEBAAA2AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-09-13T06:16:58.686Z",
               "EditorCaption": ""
@@ -868,8 +867,7 @@
               "RelativeToolTip": "Library\\PackageCache\\com.unity.render-pipelines.universal@3b809f23691d\\Runtime\\RendererFeatures\\FullScreenPassRendererFeature.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAA2AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-03T15:17:41.223Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-06-03T15:17:41.223Z"
             },
             {
               "$type": "Document",
@@ -941,8 +939,7 @@
               "RelativeToolTip": "Library\\PackageCache\\com.unity.ugui@8ccc29d23a79\\Runtime\\UGUI\\UI\\Core\\Button.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-07T03:07:06.782Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-06-07T03:07:06.782Z"
             },
             {
               "$type": "Document",
