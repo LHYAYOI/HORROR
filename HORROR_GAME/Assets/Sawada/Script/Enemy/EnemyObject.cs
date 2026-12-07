@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -21,6 +22,7 @@ public class EnemyObject : MonoBehaviour
     void Start()
     {
         m_enemyStateMachine = GetComponent<StateMachine>();
+        Debug.Log(m_enemyStateMachine);
     }
 
     private void Update()
@@ -50,6 +52,7 @@ public class EnemyObject : MonoBehaviour
 
     public void Init(DefaultEnemy date)
     {
+        m_enemyStateMachine = GetComponent<StateMachine>();
         m_playerState = GameObject.Find("Player").GetComponent<StateMachine>();
         m_playerController = GameObject.Find("Player").GetComponent<PlayerController>();
         m_areaManager = FindFirstObjectByType<AreaManager>();
@@ -68,6 +71,8 @@ public class EnemyObject : MonoBehaviour
         {
             return false;
         }
+
+        Debug.Log(x+" "+y);
 
         MapData mapData = m_areaManager.GetMapData();
         Vector2Int destination = new Vector2Int(x, y);
@@ -174,7 +179,7 @@ public class EnemyObject : MonoBehaviour
         }
 
         // 移動先を更新
-        //Debug.Log($"E: {m_currentAreaIndex} -> {nextPosition}");
+        Debug.Log($"E: {m_currentAreaIndex} -> {nextPosition}");
         m_currentAreaIndex = nextPosition;
 
 
@@ -183,33 +188,15 @@ public class EnemyObject : MonoBehaviour
         {
             if (playerIndex == m_currentAreaIndex)
             {
-                m_checkHidePositionFlag = true;
-
-                if (m_playerState.GetCurrentState().name != "HideState")
+                //隠れてなければ殺す
+                if (m_playerState.GetCurrentState().GetStateName() != "HideState")
                 {
-                    Debug.Log("hit: " + name);
+                    Debug.Log("kill");
                     m_playerController.KillPlayer();
                 }
-                else 
-                {
-
-                    //確率で殺す殺さない
-
-                    float hideRate = m_areaManager.GetMapData().GetArea(m_currentAreaIndex).GetHidePlace().GetFindRate();
-
-                    float randomValue = UnityEngine.Random.Range(0f, 1f);
-
-                    if (randomValue <= hideRate)
-                    {   //殺す
-                        Debug.Log("一旦待つ");
-                        m_playerController.KillPlayer();
-                    }
-                    else 
-                    {
-                        //殺さないならスタンドバイステートに移行
-                        m_enemyStateMachine.ChangeState("StandbyState_Time");
-                    }
-
+                else
+                {//隠れてたら確率で殺す
+                    JudgeHidePlayer();
                 }
             }
             else
@@ -217,18 +204,78 @@ public class EnemyObject : MonoBehaviour
                 NextPositionDecide();
             }
         }
-
-
-        Debug.Log($"E: {m_areaManager.GetMapData().GetArea(m_currentAreaIndex).name} {m_currentAreaIndex}");
-        //Debug.Log("Pのposi:target: " + m_playerController.GetCurrentIndex() + " : " + m_targetPosition);
     }
 
+    // 隠れているプレイヤーが見つかるか判定する
+    public void JudgeHidePlayer()
+    {
+        if (m_enemyStateMachine == null)
+        {
+            m_enemyStateMachine = GetComponent<StateMachine>();
+        }
+
+        m_checkHidePositionFlag = true;
+
+        //確率で殺す殺さない
+        int hideRate = (int)(m_playerController.GetFindRate() * 100);
+
+        int randomValue = UnityEngine.Random.Range(0, 100);
+
+        //心臓バクバクならす
+        AudioManagerHamada.instance.Play("HeartSound");
+
+        if (randomValue < hideRate)
+        {   //殺す
+            StartCoroutine(KillPlayer());
+        }
+        else
+        {
+            //殺さないならスタンドバイステートに移行
+            Debug.Log("一旦待つ");
+            m_enemyStateMachine.ChangeState("StandbyState_Time");
+        }
+    }
+
+    public bool IsCheckingHidePosition()
+    {
+        return m_checkHidePositionFlag;
+    }
+
+    public void ResetHideCheckFlag()
+    {
+        m_checkHidePositionFlag = false;
+    }
+
+
+    private IEnumerator KillPlayer() 
+    {
+        yield return new WaitForSeconds(1.0f);
+        m_playerController.KillPlayer();
+    }
+
+    // Playerが視界内にいるか判定（位置関係のみ）
+    public bool IsPlayerInSight()
+    {
+        if (m_defaultEnemy == null || m_playerController == null || m_areaManager == null)
+        {
+            return false;
+        }
+
+        return m_defaultEnemy.CanChaseTarget(m_currentAreaIndex, m_playerController.GetCurrentIndex(), m_areaManager.GetMapData());
+    }
 
     // Playerが視界にいるのか?
     public bool CheckPlayerInSight()
     {
+        // すでに隠れているプレイヤーは新しく視認しない
+        if (m_playerState != null && m_playerState.GetCurrentState() != null &&
+            m_playerState.GetCurrentState().GetStateName() == "HideState")
+        {
+            return false;
+        }
+
         // 見えない
-        if (!m_defaultEnemy.CanChaseTarget(m_currentAreaIndex, m_playerController.GetCurrentIndex(), m_areaManager.GetMapData()))
+        if (!IsPlayerInSight())
         {
             //ここ仮 GetComponent<EnemyView>().Hide();
             return false;
@@ -292,5 +339,10 @@ public class EnemyObject : MonoBehaviour
                 loopNum++;
             }
         }
+    }
+
+    public Vector2Int GetCurrentAreaIndex()
+    {
+        return m_currentAreaIndex;
     }
 }

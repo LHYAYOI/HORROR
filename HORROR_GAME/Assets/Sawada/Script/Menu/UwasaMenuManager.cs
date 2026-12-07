@@ -77,4 +77,9 @@ public class UwasaMenuManager : MonoBehaviour
 
         return state.IsName(stateName) && state.normalizedTime >= 0.8f;
     }
+
+    public bool GetViewFlag() 
+    {
+        return m_viewMode;
+    }
 }

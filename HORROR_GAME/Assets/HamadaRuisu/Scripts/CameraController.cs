@@ -26,6 +26,7 @@ public class CameraController : MonoBehaviour
     [SerializeField] Vector2 m_minMaxVerticalAngle;
     [SerializeField] EffectManager m_effectManager;
     [SerializeField] PlayerController m_playerController;
+    [SerializeField] UwasaMenuManager m_uiMenuManager;
     [SerializeField] EnemyManager m_enemyManager;
     [SerializeField] Animator m_cameraAnimator;
     [SerializeField] GameObject m_cameraUI;
@@ -62,6 +63,11 @@ public class CameraController : MonoBehaviour
 
     public void CameraONOFFHandler() 
     {
+        if (m_uiMenuManager.GetViewFlag()) 
+        {
+            return;
+        }
+
         //カメラオフ
         if (m_cameraOnOffState == CAMERA_ON_OFF_STATE.ON && !m_isSwitchingCamera)
         {
@@ -154,7 +160,7 @@ public class CameraController : MonoBehaviour
 
     private void RotateCameraInputHandler()
     {
-        if (m_playerController.IsDead() || IsRotating())
+        if (m_playerController.IsDead() || m_uiMenuManager.GetViewFlag() || IsRotating())
         {
             return;
         }
