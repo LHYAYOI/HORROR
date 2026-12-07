@@ -1,6 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class TitleController : MonoBehaviour
 {
@@ -14,10 +15,20 @@ public class TitleController : MonoBehaviour
 
     private bool m_loadingFlag;
 
+
+
+    [Header("ƒV[ƒ“‘JˆÚ")]
+    [SerializeField] private Image m_backgroundImage;
+
+    private bool m_seniFlag = false;
+
     private void Start()
     {
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+
+        // Material‚ğ•¡»‚µ‚Ä“K‰
+        m_backgroundImage.material = Instantiate(m_backgroundImage.material);
     }
 
     private void Update()
@@ -27,11 +38,11 @@ public class TitleController : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.Space) ||
-            Input.GetKeyDown(KeyCode.Return))
-        {
-            StartGame();
-        }
+        // false‚È‚ç‘JˆÚ‰æ–Ê‚É‚µ‚È‚¢
+        if (!m_seniFlag) return;
+
+        // ‚±‚±‚ÅMaskPower‚ğ5•b‚©‚¯‚Ä0‚É‚·‚é‚æ‚¤‚É‚·‚é
+        //m_backgroundImage.material.
     }
 
     public void StartGame()
@@ -54,6 +65,11 @@ public class TitleController : MonoBehaviour
 
         SceneManager.LoadScene(
             m_nextSceneReference.GetScenePath());
+    }
+
+    public void GameSeni()
+    {
+        m_seniFlag = true;
     }
 
     public void QuitGame()

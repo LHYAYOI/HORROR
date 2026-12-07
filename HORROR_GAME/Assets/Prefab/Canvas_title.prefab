@@ -231,7 +231,7 @@ GameObject:
   - component: {fileID: 2544235716584164440}
   - component: {fileID: 5589542546356914757}
   m_Layer: 5
-  m_Name: Image
+  m_Name: BackGround
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
