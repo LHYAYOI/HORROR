@@ -27,7 +27,10 @@ public class ChatPrologueController : MonoBehaviour
 
     [Header("アニメーション設定")]
     [SerializeField] private float m_slideDistance = 35.0f;
-    [SerializeField] private float m_appearDuration = 0.18f;
+    [SerializeField] private float m_appearDuration = 0.3f;
+
+    [Header("UI")]
+    [SerializeField] private GameObject m_nextHintObject;
 
     [Header("画面切り替えフェード")]
     [SerializeField] private CanvasGroup m_transitionFadeCanvasGroup;
@@ -65,6 +68,8 @@ public class ChatPrologueController : MonoBehaviour
         }
 
         SetupChatItems();
+        ShowFirstMessage();
+        SetNextHintActive(true);
     }
 
     private void Update()
@@ -117,6 +122,38 @@ public class ChatPrologueController : MonoBehaviour
         item.gameObject.SetActive(false);
     }
 
+    private void SetNextHintActive(bool activeFlag)
+    {
+        if (m_nextHintObject == null)
+        {
+            return;
+        }
+
+        m_nextHintObject.SetActive(activeFlag);
+    }
+
+    /// <summary>
+    /// 最初のメッセージをアニメーションなしで表示する。
+    /// </summary>
+    private void ShowFirstMessage()
+    {
+        if (m_chatItemList.Count == 0)
+        {
+            return;
+        }
+
+        // 最初のアイコンを表示
+        PrepareShowItem(m_firstIconItem);
+        FinishShowItem(m_firstIconItem);
+
+        // 最初のメッセージを表示
+        PrepareShowItem(m_chatItemList[0]);
+        FinishShowItem(m_chatItemList[0]);
+
+        // 次のメッセージから開始する
+        m_currentIndex = 1;
+    }
+
     private void AdvanceChat()
     {
         if (m_finishedChatFlag)
@@ -128,6 +165,7 @@ public class ChatPrologueController : MonoBehaviour
         if (m_currentIndex >= m_chatItemList.Count)
         {
             m_finishedChatFlag = true;
+            StartStory();
             return;
         }
 
@@ -153,6 +191,7 @@ public class ChatPrologueController : MonoBehaviour
     private IEnumerator ShowChatItem(RectTransform targetItem)
     {
         m_animatingFlag = true;
+        SetNextHintActive(false);
 
         targetItem.gameObject.SetActive(true);
 
@@ -201,6 +240,7 @@ public class ChatPrologueController : MonoBehaviour
         yield return ScrollToBottom();
 
         m_animatingFlag = false;
+        SetNextHintActive(true);
     }
 
     private IEnumerator ShowChatItems(
@@ -208,6 +248,7 @@ public class ChatPrologueController : MonoBehaviour
     RectTransform secondItem)
     {
         m_animatingFlag = true;
+        SetNextHintActive(false);
 
         PrepareShowItem(firstItem);
         PrepareShowItem(secondItem);
@@ -233,6 +274,7 @@ public class ChatPrologueController : MonoBehaviour
         yield return ScrollToBottom();
 
         m_animatingFlag = false;
+        SetNextHintActive(true);
     }
 
     private void PrepareShowItem(RectTransform item)
@@ -330,6 +372,7 @@ public class ChatPrologueController : MonoBehaviour
     private IEnumerator StartStoryCoroutine()
     {
         m_animatingFlag = true;
+        SetNextHintActive(false);
 
         yield return FadeCanvasGroup(
             m_transitionFadeCanvasGroup,
