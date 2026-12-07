@@ -116,8 +116,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UwasaMenuManager
   m_objects: {fileID: 5287094069894911580}
   m_animator: {fileID: 2961926215372881485}
-  m_menuAnimator: {fileID: 8214881904729673974}
-  m_menuClip: {fileID: 7400000, guid: a01d3b687429cca4a97291c7aa026f6d, type: 2}
   m_texts:
   - {fileID: 2522089476704886764}
   - {fileID: 8674293214376800903}
@@ -125,6 +123,8 @@ MonoBehaviour:
   - {fileID: 4682915241342636226}
   - {fileID: 6164390712883268812}
   - {fileID: 7951337436184172079}
+  m_menuAnimator: {fileID: 8214881904729673974}
+  m_menuClip: {fileID: 7400000, guid: a01d3b687429cca4a97291c7aa026f6d, type: 2}
 --- !u!114 &2418245883732787854
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -553,7 +553,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -583,6 +583,7 @@ GameObject:
   - component: {fileID: 7000032993998176767}
   - component: {fileID: 2265653085165950540}
   - component: {fileID: 6097332186123614532}
+  - component: {fileID: 3690043062740359612}
   m_Layer: 5
   m_Name: 1_Button
   m_TagString: Untagged
@@ -603,6 +604,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8403227027732622267}
+  - {fileID: 3901921327404051865}
   m_Father: {fileID: 3062216389641511549}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -704,6 +706,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 3690043062740359612}
+        m_TargetAssemblyTypeName: SelectMove, Assembly-CSharp
+        m_MethodName: MoveSelectObject
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2265653085165950540
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -732,6 +746,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UwasaInteractable
   m_button: {fileID: 7000032993998176767}
   m_text: {fileID: 2522089476704886764}
+--- !u!114 &3690043062740359612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3111550336494164057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58812fda2e668694c81afc7405439310, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectMove
+  m_selectObject: {fileID: 3901921327404051865}
 --- !u!1 &3562142090777531013
 GameObject:
   m_ObjectHideFlags: 0
@@ -757,17 +784,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3562142090777531013}
-  m_LocalRotation: {x: -0, y: -0, z: -0.06658872, w: 0.99778056}
+  m_LocalRotation: {x: -0, y: -0, z: 0.0050530955, w: 0.9999873}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 3.1970558, y: 3.4219, z: 3.4219}
+  m_LocalScale: {x: 3.4383967, y: 3.680214, z: 3.6802144}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8099699335925173760}
+  m_Father: {fileID: 7320446918707513040}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -7.636}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -519.4, y: 150}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -59.520264, y: 10}
+  m_SizeDelta: {x: 100, y: 11.6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7961996843078472065
 CanvasRenderer:
@@ -791,7 +818,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0.15686275}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -933,7 +960,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8701780886158161322}
   m_Father: {fileID: 8099699335925173760}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -969,6 +997,7 @@ GameObject:
   - component: {fileID: 2282445785862325254}
   - component: {fileID: 2957124081974096328}
   - component: {fileID: 2740225294201325009}
+  - component: {fileID: 5343197063335059639}
   m_Layer: 5
   m_Name: 5_Button
   m_TagString: Untagged
@@ -1090,6 +1119,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 5343197063335059639}
+        m_TargetAssemblyTypeName: SelectMove, Assembly-CSharp
+        m_MethodName: MoveSelectObject
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2957124081974096328
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1118,7 +1159,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UwasaInteractable
   m_button: {fileID: 2282445785862325254}
   m_text: {fileID: 6164390712883268812}
---- !u!1 &4481230254523028916
+--- !u!114 &5343197063335059639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4041823232385237460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58812fda2e668694c81afc7405439310, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectMove
+  m_selectObject: {fileID: 3901921327404051865}
+--- !u!1 &4471149103872912851
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1126,50 +1180,50 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5729265662360508902}
-  - component: {fileID: 7954673844599925882}
-  - component: {fileID: 1666412944555391701}
-  m_Layer: 0
-  m_Name: mask
+  - component: {fileID: 7940548775572645479}
+  - component: {fileID: 4201853881242124664}
+  - component: {fileID: 5206006056305257746}
+  m_Layer: 5
+  m_Name: uwasa (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &5729265662360508902
+--- !u!224 &7940548775572645479
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4481230254523028916}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_GameObject: {fileID: 4471149103872912851}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 11.374227, y: 11.374227, z: 11.374227}
+  m_LocalScale: {x: 2.759, y: 2.759, z: 2.759}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8099699335925173760}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 230, y: 0}
+  m_AnchoredPosition: {x: -917.28125, y: 326.60474}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &7954673844599925882
+--- !u!222 &4201853881242124664
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4481230254523028916}
+  m_GameObject: {fileID: 4471149103872912851}
   m_CullTransparentMesh: 1
---- !u!114 &1666412944555391701
+--- !u!114 &5206006056305257746
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4481230254523028916}
+  m_GameObject: {fileID: 4471149103872912851}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -1177,13 +1231,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: f2674d49d4482174aa682ef717ff0fc1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b30a90f9f81ab3946a4faf14e7905239, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1207,6 +1261,7 @@ GameObject:
   - component: {fileID: 6418930109316960993}
   - component: {fileID: 2628799193815903451}
   - component: {fileID: 2928742111573513729}
+  - component: {fileID: 4575990567406775234}
   m_Layer: 5
   m_Name: 2_Button
   m_TagString: Untagged
@@ -1328,6 +1383,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 4575990567406775234}
+        m_TargetAssemblyTypeName: SelectMove, Assembly-CSharp
+        m_MethodName: MoveSelectObject
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2628799193815903451
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1356,6 +1423,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UwasaInteractable
   m_button: {fileID: 6418930109316960993}
   m_text: {fileID: 8674293214376800903}
+--- !u!114 &4575990567406775234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4631231417021567677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58812fda2e668694c81afc7405439310, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectMove
+  m_selectObject: {fileID: 3901921327404051865}
 --- !u!1 &4675474257328093175
 GameObject:
   m_ObjectHideFlags: 0
@@ -1507,6 +1587,7 @@ GameObject:
   - component: {fileID: 7919981136189569918}
   - component: {fileID: 3348548559102556624}
   - component: {fileID: 8384815318988425381}
+  - component: {fileID: 3976270722263131911}
   m_Layer: 5
   m_Name: 3_Button
   m_TagString: Untagged
@@ -1628,6 +1709,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 3976270722263131911}
+        m_TargetAssemblyTypeName: SelectMove, Assembly-CSharp
+        m_MethodName: MoveSelectObject
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &3348548559102556624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1656,6 +1749,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UwasaInteractable
   m_button: {fileID: 7919981136189569918}
   m_text: {fileID: 336153286688427431}
+--- !u!114 &3976270722263131911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4890911748097216651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58812fda2e668694c81afc7405439310, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectMove
+  m_selectObject: {fileID: 3901921327404051865}
 --- !u!1 &4958171378269507567
 GameObject:
   m_ObjectHideFlags: 0
@@ -1670,6 +1776,7 @@ GameObject:
   - component: {fileID: 2444922351916821921}
   - component: {fileID: 8236952864277227981}
   - component: {fileID: 8286947697197718498}
+  - component: {fileID: 3281165919780481741}
   m_Layer: 5
   m_Name: 4_Button
   m_TagString: Untagged
@@ -1791,6 +1898,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 3281165919780481741}
+        m_TargetAssemblyTypeName: SelectMove, Assembly-CSharp
+        m_MethodName: MoveSelectObject
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &8236952864277227981
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1819,6 +1938,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UwasaInteractable
   m_button: {fileID: 2444922351916821921}
   m_text: {fileID: 4682915241342636226}
+--- !u!114 &3281165919780481741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4958171378269507567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58812fda2e668694c81afc7405439310, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectMove
+  m_selectObject: {fileID: 3901921327404051865}
 --- !u!1 &5287094069894911580
 GameObject:
   m_ObjectHideFlags: 0
@@ -1850,11 +1982,11 @@ Transform:
   m_Children:
   - {fileID: 2382400121128308710}
   - {fileID: 1617361074850389962}
-  - {fileID: 5729265662360508902}
+  - {fileID: 7940548775572645479}
+  - {fileID: 2177576520698128838}
   - {fileID: 3313817607034178678}
   - {fileID: 6512232208597859558}
   - {fileID: 9184840108791721999}
-  - {fileID: 3901921327404051865}
   - {fileID: 3062216389641511549}
   - {fileID: 696634807146117662}
   m_Father: {fileID: 3960078593284950873}
@@ -2297,7 +2429,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1617361074850389962
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2339,7 +2471,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2741,6 +2873,7 @@ GameObject:
   - component: {fileID: 167122045413840050}
   - component: {fileID: 6046431343577797719}
   - component: {fileID: 505780338907910687}
+  - component: {fileID: 705903020271433912}
   m_Layer: 5
   m_Name: 6_Button
   m_TagString: Untagged
@@ -2862,6 +2995,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 705903020271433912}
+        m_TargetAssemblyTypeName: SelectMove, Assembly-CSharp
+        m_MethodName: MoveSelectObject
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &6046431343577797719
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2890,6 +3035,94 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UwasaInteractable
   m_button: {fileID: 167122045413840050}
   m_text: {fileID: 7951337436184172079}
+--- !u!114 &705903020271433912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8183443760551406371}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58812fda2e668694c81afc7405439310, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectMove
+  m_selectObject: {fileID: 3901921327404051865}
+--- !u!1 &8675431845481674426
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2177576520698128838}
+  - component: {fileID: 4133381795489130336}
+  - component: {fileID: 3865300375468453405}
+  m_Layer: 0
+  m_Name: mask
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2177576520698128838
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8675431845481674426}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 11.374227, y: 11.374227, z: 11.374227}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8099699335925173760}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 270, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &4133381795489130336
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8675431845481674426}
+  m_CullTransparentMesh: 1
+--- !u!114 &3865300375468453405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8675431845481674426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.33333334}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: f2674d49d4482174aa682ef717ff0fc1, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &8999134278674168516
 GameObject:
   m_ObjectHideFlags: 0
@@ -2949,7 +3182,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2965,3 +3198,153 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1001 &308031420025033037
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3313817607034178678}
+    m_Modifications:
+    - target: {fileID: 950110796428709881, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 950110796428709881, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 950110796428709881, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2465710098529869048, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3722895081383277018, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3722895081383277018, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3722895081383277018, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3722895081383277018, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4709066689238257306, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_Size
+      value: 0.5763024
+      objectReference: {fileID: 0}
+    - target: {fileID: 5421862143849071921, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_Name
+      value: Uwasa1SetUp
+      objectReference: {fileID: 0}
+    - target: {fileID: 6094158806637890431, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6094158806637890431, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6094158806637890431, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 586
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 586
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+--- !u!224 &8701780886158161322 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8972498038068995303, guid: 6b7ef96573df1964d8af8eaa5de6cdde, type: 3}
+  m_PrefabInstance: {fileID: 308031420025033037}
+  m_PrefabAsset: {fileID: 0}
