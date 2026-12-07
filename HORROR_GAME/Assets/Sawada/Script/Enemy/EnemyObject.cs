@@ -14,9 +14,12 @@ public class EnemyObject : MonoBehaviour
 
     AreaManager m_areaManager;
     [SerializeField] Vector2Int m_targetPosition;
+    [Header("追跡時の移動量確率（%）")]
+    [SerializeField, Range(0f, 100f)] float m_chaseOneStepRate = 70f;
     StateMachine m_playerState;
     PlayerController m_playerController;
     bool m_checkHidePositionFlag = false;
+    bool m_isChasingPlayer = false;
 
 
     void Start()
@@ -60,6 +63,7 @@ public class EnemyObject : MonoBehaviour
         m_defaultEnemy = date;
         name = date.name;
         m_currentAreaIndex = date.GetSpawnPosition();
+        m_isChasingPlayer = false;
 
         SetPositionFromPlayer();
     }
@@ -148,7 +152,8 @@ public class EnemyObject : MonoBehaviour
          */
         // 現在地の周囲のマスから、一番Goalまで近いマスを選ぶ
         List<Vector2Int> path = m_enemyMove.FindPath(m_currentAreaIndex, m_targetPosition);
-        Vector2Int nextPosition = m_enemyMove.GetNextPosition(m_currentAreaIndex, path, m_defaultEnemy.GetSpeed());
+        int moveSpeed = GetMoveSpeed();
+        Vector2Int nextPosition = m_enemyMove.GetNextPosition(m_currentAreaIndex, path, moveSpeed);
 
 
         // ここに接敵判定
@@ -204,6 +209,27 @@ public class EnemyObject : MonoBehaviour
                 NextPositionDecide();
             }
         }
+    }
+
+    // 移動量を取得（追跡中は設定確率で1〜2マス、徘徊中は設定された速度）
+    private int GetMoveSpeed()
+    {
+        if (m_isChasingPlayer)
+        {
+            float oneStepRate = Mathf.Max(0f, m_chaseOneStepRate);
+            float twoStepRate = 100 - m_chaseOneStepRate;
+            float totalRate = oneStepRate + twoStepRate;
+
+            if (totalRate <= 0f)
+            {
+                return m_defaultEnemy.GetSpeed();
+            }
+
+            float randomValue = UnityEngine.Random.Range(0f, totalRate);
+            return randomValue < oneStepRate ? 1 : 2;
+        }
+
+        return m_defaultEnemy.GetSpeed();
     }
 
     // 隠れているプレイヤーが見つかるか判定する
@@ -287,6 +313,7 @@ public class EnemyObject : MonoBehaviour
 
         }
         m_targetPosition = m_playerController.GetCurrentIndex();
+        m_isChasingPlayer = true;
 
         return true;
     }
@@ -319,6 +346,7 @@ public class EnemyObject : MonoBehaviour
         // 見えない    ランダム座標へ
         else
         {
+            m_isChasingPlayer = false;
             MapData mapData = m_areaManager.GetMapData();
             Vector2Int nextPosition = new(UnityEngine.Random.Range(0, mapData.GetWidth()), UnityEngine.Random.Range(0, mapData.GetHeight()));
             int loopNum = 0;
