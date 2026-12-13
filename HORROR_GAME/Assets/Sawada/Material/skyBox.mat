@@ -75,8 +75,8 @@ Material:
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _Exposure: 1
-    - _FocusU: 0.99898076
-    - _FocusV: 0.4988924
+    - _FocusU: 0.9996258
+    - _FocusV: 0.50629336
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1

@@ -46,6 +46,16 @@ public class StorySequenceController : MonoBehaviour
 
     private bool m_canSkipFlag;
 
+    [Header("エピローグ設定")]
+    [SerializeField] private bool m_isGameOverEpilogueFlag = false;
+    [SerializeField] private bool m_isClearEpilogueFlag = false;
+
+    // ゲームオーバー閲覧回数
+    private static int m_gameOverViewCount;
+
+    // ゲームクリア閲覧回数
+    private static int m_clearViewCount;
+
     [SerializeField, Min(0.01f)]
     private float m_characterInterval = 0.03f;
 
@@ -74,6 +84,17 @@ public class StorySequenceController : MonoBehaviour
     private Coroutine m_showMessageCoroutine;
 
     private Sprite m_currentBackgroundSprite;
+
+    /// <summary>
+    /// ゲーム実行開始時にゲームオーバーの閲覧回数をリセットする。
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(
+        RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetGameOverViewCount()
+    {
+        m_gameOverViewCount = 0;
+        m_clearViewCount = 0;
+    }
 
     private void Start()
     {
@@ -473,18 +494,43 @@ public class StorySequenceController : MonoBehaviour
 
     public void BeginSequence()
     {
+        if (m_sequenceStartedFlag || m_loadingFlag)
+        {
+            return;
+        }
+
         if (!ValidateSettings())
         {
             enabled = false;
             return;
         }
 
+        // ゲームオーバーの場合
+        if (m_isGameOverEpilogueFlag)
+        {
+            m_gameOverViewCount++;
+
+            m_canSkipFlag = m_gameOverViewCount >= 2;
+        }
+        // ゲームクリアの場合
+        else if (m_isClearEpilogueFlag)
+        {
+            m_clearViewCount++;
+
+            m_canSkipFlag = m_clearViewCount >= 2;
+        }
+
+        // スキップUIの表示設定
+        if (m_skipHintObject != null)
+        {
+            m_skipHintObject.SetActive(m_canSkipFlag);
+        }
+
         m_sequenceStartedFlag = true;
+
         m_currentMessageIndex = 0;
         m_typingFlag = false;
         m_loadingFlag = false;
-        m_messageTransitionFlag = false;
-        m_currentBackgroundSprite = null;
 
         ShowMessage(0);
     }

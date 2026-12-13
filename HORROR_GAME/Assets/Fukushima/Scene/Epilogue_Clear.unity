@@ -1123,6 +1123,8 @@ MonoBehaviour:
   - m_message: "\u6728\u76EE\u304C\u4EBA\u306E\u9854\u306B\u898B\u3048\u308B\u3002\r\n\r\n\u305D\u306E\u305B\u3044\u3060\u308D\u3046\u304B\u3002\r\n\r\n\u8996\u7DDA\u3092\u3001\u611F\u3058\u308B\u3002"
     m_backgroundSprite: {fileID: 0}
   m_skipHintObject: {fileID: 1045138843}
+  m_isGameOverEpilogueFlag: 0
+  m_isClearEpilogueFlag: 1
   m_characterInterval: 0.03
   m_nextSceneReference:
     m_sceneGuid: 9c53bbeb5f6f55f4284e339cb5020f72

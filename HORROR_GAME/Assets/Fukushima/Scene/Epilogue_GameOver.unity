@@ -416,7 +416,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &169177111
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1056,6 +1056,8 @@ MonoBehaviour:
   - m_message: "\u300C\u306A\u3093\u304B\u5199\u3063\u3066\u3093\u3058\u3083\u306A\u3044\u306E\uFF1F\uFF1F\u300D\r\n\r\n\u300C\u30E4\u30C0\u3001\u7D76\u5BFE\u546A\u308F\u308C\u3066\u308B\u3058\u3083\u3093\uFF01\u300D\r\n\r\n\u300C\u3048\uFF5E\u6016\uFF5E\uFF01\uFF01\u300D"
     m_backgroundSprite: {fileID: 0}
   m_skipHintObject: {fileID: 169177110}
+  m_isGameOverEpilogueFlag: 1
+  m_isClearEpilogueFlag: 0
   m_characterInterval: 0.03
   m_nextSceneReference:
     m_sceneGuid: 9c53bbeb5f6f55f4284e339cb5020f72
