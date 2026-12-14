@@ -597,7 +597,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 55, y: 16}
+  m_AnchoredPosition: {x: 55.00006, y: 16}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 1, y: 0}
 --- !u!114 &511638497
@@ -1674,8 +1674,9 @@ MonoBehaviour:
   m_nextSceneReference:
     m_sceneGuid: 22611488602383d46abb26c8351453be
     m_scenePath: Assets/HamadaRuisu/Scene/HamadaRuisu.unity
+  m_enablePreloadFlag: 1
   m_fadeCanvasGroup: {fileID: 31111216}
-  m_fadeOutDuration: 1
+  m_fadeOutDuration: 1.5
   m_enableInputFlag: 1
   m_playOnStartFlag: 0
 --- !u!4 &1034273029
@@ -2010,7 +2011,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 54, y: 16}
+  m_AnchoredPosition: {x: 54.00006, y: 16}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 1, y: 0}
 --- !u!114 &1509961816
