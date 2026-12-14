@@ -1674,7 +1674,7 @@ MonoBehaviour:
   m_nextSceneReference:
     m_sceneGuid: 22611488602383d46abb26c8351453be
     m_scenePath: Assets/HamadaRuisu/Scene/HamadaRuisu.unity
-  m_fadeCanvasGroup: {fileID: 0}
+  m_fadeCanvasGroup: {fileID: 31111216}
   m_fadeOutDuration: 1
   m_enableInputFlag: 1
   m_playOnStartFlag: 0
@@ -1821,7 +1821,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1306014899
 RectTransform:
   m_ObjectHideFlags: 0
