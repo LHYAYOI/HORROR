@@ -487,6 +487,81 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &279991890
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 279991891}
+  - component: {fileID: 279991893}
+  - component: {fileID: 279991892}
+  m_Layer: 5
+  m_Name: Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &279991891
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279991890}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1306014899}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &279991892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279991890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.6666667}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 130b482c9cd1b8e4f85924c1e70be553, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &279991893
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279991890}
+  m_CullTransparentMesh: 1
 --- !u!1 &511638495
 GameObject:
   m_ObjectHideFlags: 0
@@ -1590,14 +1665,16 @@ MonoBehaviour:
     m_backgroundSprite: {fileID: 0}
   - m_message: "\u614C\u3066\u3066\u30D3\u30C7\u30AA\u30AB\u30E1\u30E9\u3092\u8CFC\u5165\u3057\u305F\u3002\n\n\u4E2D\u53E41280\u5186\u3002\n\u3084\u305F\u3089\u5B89\u304B\u3063\u305F\u304C\u52D5\u3051\u3070\u554F\u984C\u306A\u3044\u3002"
     m_backgroundSprite: {fileID: 21300000, guid: d1dd4796e983b034599ee7a4272fab76, type: 3}
-  - m_message: "\u5C0F\u8033\u306B\u631F\u3093\u3060\u201C\u5642\u201D\u306E\u6B63\u4F53\u3092\n\u5168\u3066\u30AB\u30E1\u30E9\u306B\u53CE\u3081\u308C\u3070\u2026\u2026\n\n<color=#E8B04A>\u6210\u679C\u7269\u3068\u3057\u3066\u90E8\u6D3B\u52D5\u3092\u5B58\u7D9A\u3067\u304D\u308B\u304B\u3082\u3057\u308C\u306A\u3044\u3002</color>"
+  - m_message: "<color=#E8B04A>\u5C0F\u8033\u306B\u631F\u3093\u3060\u201C\u5642\u201D\u306E\u6B63\u4F53\u3092\n\u5168\u3066\u30AB\u30E1\u30E9\u306B\u53CE\u3081\u308C\u3070\u2026\u2026</color>\n\n\u6210\u679C\u7269\u3068\u3057\u3066\u90E8\u6D3B\u52D5\u3092\u5B58\u7D9A\u3067\u304D\u308B\u304B\u3082\u3057\u308C\u306A\u3044\u3002"
     m_backgroundSprite: {fileID: 0}
   m_skipHintObject: {fileID: 2051475164}
+  m_isGameOverEpilogueFlag: 0
+  m_isClearEpilogueFlag: 0
   m_characterInterval: 0.03
   m_nextSceneReference:
     m_sceneGuid: 22611488602383d46abb26c8351453be
     m_scenePath: Assets/HamadaRuisu/Scene/HamadaRuisu.unity
-  m_fadeCanvasGroup: {fileID: 0}
+  m_fadeCanvasGroup: {fileID: 31111216}
   m_fadeOutDuration: 1
   m_enableInputFlag: 1
   m_playOnStartFlag: 0
@@ -1757,6 +1834,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 279991891}
   - {fileID: 2091744747}
   - {fileID: 1911878797}
   - {fileID: 804060413}
