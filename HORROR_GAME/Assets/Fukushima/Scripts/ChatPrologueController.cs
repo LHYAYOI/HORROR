@@ -27,7 +27,19 @@ public class ChatPrologueController : MonoBehaviour
 
     [Header("アニメーション設定")]
     [SerializeField] private float m_slideDistance = 35.0f;
-    [SerializeField] private float m_appearDuration = 0.18f;
+    [SerializeField] private float m_appearDuration = 0.3f;
+
+    [Header("UI")]
+    [SerializeField] private GameObject m_nextHintObject;
+
+    [Header("スキップ設定")]
+    [SerializeField] private GameObject m_skipHintObject;
+
+    // ゲーム実行中のプロローグ閲覧回数
+    private static int m_viewCount;
+
+    // スキップ可能か
+    private bool m_canSkipFlag;
 
     [Header("画面切り替えフェード")]
     [SerializeField] private CanvasGroup m_transitionFadeCanvasGroup;
@@ -44,6 +56,15 @@ public class ChatPrologueController : MonoBehaviour
 
     private readonly Dictionary<RectTransform, Vector2> m_defaultPositionTable =
         new Dictionary<RectTransform, Vector2>();
+
+    /// <summary>
+    /// ゲーム実行開始時に閲覧回数をリセットする。
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetViewCount()
+    {
+        m_viewCount = 0;
+    }
 
     private void Start()
     {
@@ -65,6 +86,27 @@ public class ChatPrologueController : MonoBehaviour
         }
 
         SetupChatItems();
+        ShowFirstMessage();
+        SetNextHintActive(true);
+
+        // プロローグ閲覧回数を加算
+        m_viewCount++;
+
+        // 2回目以降ならスキップ可能
+        m_canSkipFlag = m_viewCount >= 2;
+
+        // スキップUIの表示設定
+        if (m_skipHintObject != null)
+        {
+            m_skipHintObject.SetActive(m_canSkipFlag);
+        }
+
+        // 後半テキストにもスキップ設定を共有
+        if (m_storySequenceController != null)
+        {
+            m_storySequenceController.SetSkipEnabled(m_canSkipFlag);
+        }
+
     }
 
     private void Update()
@@ -74,6 +116,15 @@ public class ChatPrologueController : MonoBehaviour
             return;
         }
 
+        // スキップ入力
+        if (m_canSkipFlag &&
+            Input.GetKeyDown(KeyCode.Escape))
+        {
+            SkipPrologue();
+            return;
+        }
+
+        // 通常のメッセージ送り
         if (Input.GetMouseButtonDown(0) ||
             Input.GetKeyDown(KeyCode.Space) ||
             Input.GetKeyDown(KeyCode.Return))
@@ -117,6 +168,38 @@ public class ChatPrologueController : MonoBehaviour
         item.gameObject.SetActive(false);
     }
 
+    private void SetNextHintActive(bool activeFlag)
+    {
+        if (m_nextHintObject == null)
+        {
+            return;
+        }
+
+        m_nextHintObject.SetActive(activeFlag);
+    }
+
+    /// <summary>
+    /// 最初のメッセージをアニメーションなしで表示する。
+    /// </summary>
+    private void ShowFirstMessage()
+    {
+        if (m_chatItemList.Count == 0)
+        {
+            return;
+        }
+
+        // 最初のアイコンを表示
+        PrepareShowItem(m_firstIconItem);
+        FinishShowItem(m_firstIconItem);
+
+        // 最初のメッセージを表示
+        PrepareShowItem(m_chatItemList[0]);
+        FinishShowItem(m_chatItemList[0]);
+
+        // 次のメッセージから開始する
+        m_currentIndex = 1;
+    }
+
     private void AdvanceChat()
     {
         if (m_finishedChatFlag)
@@ -128,6 +211,7 @@ public class ChatPrologueController : MonoBehaviour
         if (m_currentIndex >= m_chatItemList.Count)
         {
             m_finishedChatFlag = true;
+            StartStory();
             return;
         }
 
@@ -153,6 +237,7 @@ public class ChatPrologueController : MonoBehaviour
     private IEnumerator ShowChatItem(RectTransform targetItem)
     {
         m_animatingFlag = true;
+        SetNextHintActive(false);
 
         targetItem.gameObject.SetActive(true);
 
@@ -201,6 +286,7 @@ public class ChatPrologueController : MonoBehaviour
         yield return ScrollToBottom();
 
         m_animatingFlag = false;
+        SetNextHintActive(true);
     }
 
     private IEnumerator ShowChatItems(
@@ -208,6 +294,7 @@ public class ChatPrologueController : MonoBehaviour
     RectTransform secondItem)
     {
         m_animatingFlag = true;
+        SetNextHintActive(false);
 
         PrepareShowItem(firstItem);
         PrepareShowItem(secondItem);
@@ -233,6 +320,7 @@ public class ChatPrologueController : MonoBehaviour
         yield return ScrollToBottom();
 
         m_animatingFlag = false;
+        SetNextHintActive(true);
     }
 
     private void PrepareShowItem(RectTransform item)
@@ -317,6 +405,33 @@ public class ChatPrologueController : MonoBehaviour
         m_scrollRect.verticalNormalizedPosition = 0.0f;
     }
 
+    /// <summary>
+    /// プロローグをスキップする。
+    /// </summary>
+    private void SkipPrologue()
+    {
+        if (m_storySequenceController == null)
+        {
+            return;
+        }
+
+        if (!m_storySequenceController.TrySkipSequence())
+        {
+            return;
+        }
+
+        m_enableInputFlag = false;
+
+        SetNextHintActive(false);
+
+        if (m_skipHintObject != null)
+        {
+            m_skipHintObject.SetActive(false);
+        }
+
+        enabled = false;
+    }
+
     private void StartStory()
     {
         if (m_animatingFlag)
@@ -330,6 +445,7 @@ public class ChatPrologueController : MonoBehaviour
     private IEnumerator StartStoryCoroutine()
     {
         m_animatingFlag = true;
+        SetNextHintActive(false);
 
         yield return FadeCanvasGroup(
             m_transitionFadeCanvasGroup,
