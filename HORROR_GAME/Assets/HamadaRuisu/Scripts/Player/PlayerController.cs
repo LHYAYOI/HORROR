@@ -121,14 +121,20 @@ public class PlayerController : MonoBehaviour
 
             IPressable interactableTarget = interactedObject.GetComponent<IPressable>();
 
-            if (interactableTarget == null) 
+            if (interactableTarget == null)
             {
-                interactableTarget = interactedObject.transform.parent.GetComponent<IPressable>();
+                interactableTarget = interactedObject.GetComponentInParent<IPressable>();
             }
 
-            CursorManager.instance.ChangeCursorImage(CURSOR_TYPE.INTERACTION_HIDE_SPOT);
+            string hideSpotName = null;
+            if (interactableTarget is HideSpotController hideSpot)
+            {
+                hideSpotName = hideSpot.GetDisplayName();
+            }
 
-            if (Input.GetMouseButtonDown(0))
+            CursorManager.instance.ChangeCursorImage(CURSOR_TYPE.INTERACTION_HIDE_SPOT, hideSpotName);
+
+            if (interactableTarget != null && Input.GetMouseButtonDown(0))
             {
                 interactableTarget.OnPressed();
 
