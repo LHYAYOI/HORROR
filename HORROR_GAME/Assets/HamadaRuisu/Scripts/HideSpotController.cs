@@ -5,6 +5,7 @@ using UnityEngine.Rendering.Universal;
 public class HideSpotController : MonoBehaviour, IPressable
 {
     [SerializeField] HidePlaceType m_hidePlaceType;
+    [SerializeField] string m_customDisplayName = string.Empty;
 
     EnemyManager m_enemyManager;
     Animator m_animator;
@@ -65,5 +66,35 @@ public class HideSpotController : MonoBehaviour, IPressable
     public float GetFindRate() 
     {
         return m_findRate;
+    }
+
+    public HidePlaceType GetHidePlaceType()
+    {
+        return m_hidePlaceType;
+    }
+
+    public string GetDisplayName()
+    {
+        if (!string.IsNullOrWhiteSpace(m_customDisplayName))
+        {
+            return m_customDisplayName;
+        }
+
+        switch (m_hidePlaceType)
+        {
+            case HidePlaceType.Bicycle:
+                return "自転車";
+            case HidePlaceType.Car:
+                return "車";
+            case HidePlaceType.GomiB:
+            case HidePlaceType.GomiT:
+                return "ごみ袋";
+            case HidePlaceType.Kago:
+                return "かご";
+            case HidePlaceType.Tire:
+                return "タイヤ";
+            default:
+                return "隠れる";
+        }
     }
 }

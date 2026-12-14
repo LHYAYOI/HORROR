@@ -12,7 +12,7 @@ public enum CURSOR_TYPE
 
 public class CursorManager : MonoBehaviour
 {
-    [Header("É}ÉEÉXÉJÅ[É\ÉãópçÄñ⁄")]
+    [Header("„Éû„Ç¶„Çπ„Ç´„Éº„ÇΩ„É´Áî®È†ÖÁõÆ")]
     [SerializeField] Image m_cursorImage;
     [SerializeField] Animator m_cursorAnimator;
     [SerializeField] TextMeshProUGUI m_cursorText;
@@ -53,7 +53,7 @@ public class CursorManager : MonoBehaviour
         ChangeCursorImage(CURSOR_TYPE.DEFAULT);
     }
 
-    public void ChangeCursorImage(CURSOR_TYPE type)
+    public void ChangeCursorImage(CURSOR_TYPE type, string interactText = null)
     {
         m_cursorType = type;
 
@@ -67,14 +67,14 @@ public class CursorManager : MonoBehaviour
             case CURSOR_TYPE.INTERACTION_HIDE_SPOT:
                 {
                     m_cursorAnimator.SetTrigger("Interact");
-                    m_cursorText.text = "âBÇÍÇÈ";
+                    m_cursorText.text = string.IsNullOrEmpty(interactText) ? "Èö†„Çå„Çã" : interactText;
                     break;
                 }
 
             case CURSOR_TYPE.EXIT_HIDE:
                 {
                     m_cursorAnimator.SetTrigger("Interact");
-                    m_cursorText.text = "èoÇÈ";
+                    m_cursorText.text = "Âá∫„Çã";
                     break;
                 }
         }
