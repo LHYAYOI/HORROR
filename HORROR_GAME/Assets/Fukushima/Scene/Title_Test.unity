@@ -1240,6 +1240,38 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2833516345818521219, guid: 6a698ba43ff779c4cad7a6b095ac9b85, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2833516345818521219, guid: 6a698ba43ff779c4cad7a6b095ac9b85, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2833516345818521219, guid: 6a698ba43ff779c4cad7a6b095ac9b85, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2833516345818521219, guid: 6a698ba43ff779c4cad7a6b095ac9b85, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4020116477567893513, guid: 6a698ba43ff779c4cad7a6b095ac9b85, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4020116477567893513, guid: 6a698ba43ff779c4cad7a6b095ac9b85, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4020116477567893513, guid: 6a698ba43ff779c4cad7a6b095ac9b85, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4020116477567893513, guid: 6a698ba43ff779c4cad7a6b095ac9b85, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6427411149693976449, guid: 6a698ba43ff779c4cad7a6b095ac9b85, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1624,10 +1656,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd83215ab25698b4e9862b90cd70ae55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleController
-  m_nextSceneReference:
-    m_sceneGuid: 5fefafd9a4df76b47879176ff1fae772
-    m_scenePath: Assets/Fukushima/Scene/Prologue_Test.unity
   m_enableKeyboardStartFlag: 1
+  m_backgroundImage: {fileID: 0}
+  m_alphaImage: []
+  m_blackImage: {fileID: 0}
+  m_alphaFadeDuration: 4.5
+  m_blackFadeDelay: 3.5
+  m_blackFadeDuration: 1
 --- !u!4 &2059252752
 Transform:
   m_ObjectHideFlags: 0
