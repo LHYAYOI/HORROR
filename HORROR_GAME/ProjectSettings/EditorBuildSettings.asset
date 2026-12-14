@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Fukushima/Scene/Epilogue_GameOver.unity
     guid: ef8d7fd9317255447a6ac4825986ce07
+  - enabled: 1
+    path: Assets/HamadaRuisu/Scene/Credit.unity
+    guid: b76ff1299d362c24e8557ed8c01b0359
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
