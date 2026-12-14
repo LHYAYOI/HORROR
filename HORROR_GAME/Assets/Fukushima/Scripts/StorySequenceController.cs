@@ -64,6 +64,11 @@ public class StorySequenceController : MonoBehaviour
     private SceneReference m_nextSceneReference =
         new SceneReference();
 
+    [Header("シーン先行読み込み")]
+    [SerializeField] private bool m_enablePreloadFlag = false;
+
+    private AsyncOperation m_nextSceneLoadOperation;
+
     [Header("フェード")]
     [SerializeField] private CanvasGroup m_fadeCanvasGroup;
     [SerializeField, Min(0.0f)] private float m_fadeOutDuration = 1.0f;
@@ -356,6 +361,7 @@ public class StorySequenceController : MonoBehaviour
     private IEnumerator LoadNextSceneCoroutine()
     {
         m_loadingFlag = true;
+
         SetNextHintActive(false);
 
         if (m_skipHintObject != null)
@@ -363,14 +369,66 @@ public class StorySequenceController : MonoBehaviour
             m_skipHintObject.SetActive(false);
         }
 
+        // 先行読み込みされていない場合はここで開始
+        if (m_nextSceneLoadOperation == null)
+        {
+            m_nextSceneLoadOperation =
+                SceneManager.LoadSceneAsync(
+                    m_nextSceneReference.GetScenePath());
+
+            m_nextSceneLoadOperation.allowSceneActivation = false;
+        }
+
+        // 黒フェードアウト
         yield return FadeCanvasGroup(
             m_fadeCanvasGroup,
             0.0f,
             1.0f,
             m_fadeOutDuration);
 
-        SceneManager.LoadScene(
-            m_nextSceneReference.GetScenePath());
+        // シーンの読み込み準備が完了するまで待つ
+        while (m_nextSceneLoadOperation.progress < 0.9f)
+        {
+            yield return null;
+        }
+
+        // シーン切り替えを許可
+        m_nextSceneLoadOperation.allowSceneActivation = true;
+
+        yield return m_nextSceneLoadOperation;
+    }
+
+    /// <summary>
+    /// 次のシーンを事前に読み込む。
+    /// </summary>
+    private void PreloadNextScene()
+    {
+        if (!m_enablePreloadFlag ||
+            m_nextSceneLoadOperation != null)
+        {
+            return;
+        }
+
+        if (m_nextSceneReference == null ||
+            !m_nextSceneReference.HasSceneFlag())
+        {
+            return;
+        }
+
+        string scenePath =
+            m_nextSceneReference.GetScenePath();
+
+        if (!Application.CanStreamedLevelBeLoaded(scenePath))
+        {
+            Debug.LogError("遷移先シーンを読み込めません。");
+            return;
+        }
+
+        m_nextSceneLoadOperation =
+            SceneManager.LoadSceneAsync(scenePath);
+
+        // 読み込み完了後もシーンを切り替えない
+        m_nextSceneLoadOperation.allowSceneActivation = false;
     }
 
     private IEnumerator FadeCanvasGroup(
@@ -421,32 +479,6 @@ public class StorySequenceController : MonoBehaviour
             canvasGroup.gameObject.SetActive(false);
         }
     }
-
-    //private IEnumerator FadeOut()
-    //{
-    //    if (m_fadeCanvasGroup == null ||
-    //        m_fadeOutDuration <= 0.0f)
-    //    {
-    //        yield break;
-    //    }
-
-    //    m_fadeCanvasGroup.gameObject.SetActive(true);
-    //    m_fadeCanvasGroup.blocksRaycasts = true;
-
-    //    float timer = 0.0f;
-
-    //    while (timer < m_fadeOutDuration)
-    //    {
-    //        timer += Time.unscaledDeltaTime;
-
-    //        float rate = Mathf.Clamp01(timer / m_fadeOutDuration);
-    //        m_fadeCanvasGroup.alpha = rate;
-
-    //        yield return null;
-    //    }
-
-    //    m_fadeCanvasGroup.alpha = 1.0f;
-    //}
 
     private void SetNextHintActive(bool activeFlag)
     {
@@ -533,5 +565,8 @@ public class StorySequenceController : MonoBehaviour
         m_loadingFlag = false;
 
         ShowMessage(0);
+
+        // ゲームシーンの先行読み込み
+        PreloadNextScene();
     }
 }
