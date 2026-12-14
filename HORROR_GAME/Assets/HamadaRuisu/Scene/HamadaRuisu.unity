@@ -4754,6 +4754,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6872859886088543039, guid: 9e2394b5dec9d284c837dea22d90a4d1, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6951458412964051531, guid: 9e2394b5dec9d284c837dea22d90a4d1, type: 3}
       propertyPath: m_playerController
       value: 
@@ -4762,6 +4766,22 @@ PrefabInstance:
       propertyPath: m_playerController
       value: 
       objectReference: {fileID: 603362626}
+    - target: {fileID: 8325046315289058804, guid: 9e2394b5dec9d284c837dea22d90a4d1, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8325046315289058804, guid: 9e2394b5dec9d284c837dea22d90a4d1, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8325046315289058804, guid: 9e2394b5dec9d284c837dea22d90a4d1, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8325046315289058804, guid: 9e2394b5dec9d284c837dea22d90a4d1, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4898,6 +4918,10 @@ PrefabInstance:
     - target: {fileID: 4339005092942425917, guid: b961e0384d24e60409715b198df448da, type: 3}
       propertyPath: m_Name
       value: Area_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 4339005092942425917, guid: b961e0384d24e60409715b198df448da, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7062852334032057227, guid: b961e0384d24e60409715b198df448da, type: 3}
       propertyPath: m_playerController
