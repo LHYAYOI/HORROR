@@ -6,6 +6,7 @@ public class PlayerController : MonoBehaviour
 {
     [SerializeField] StateMachine m_StateMachine;
     [SerializeField] UwasaMenuManager m_MenuManager;
+    [SerializeField] StreetMapManager m_StreetMapManager;
     [SerializeField] Animator m_hideAnimator;
     [SerializeField] Animator m_gameOverAnimation;
     [SerializeField] SceneLoader m_sceneLoader;
@@ -45,6 +46,16 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         m_currentAreaIndex = m_startPosition;
+
+        if (m_MenuManager == null)
+        {
+            m_MenuManager = FindFirstObjectByType<UwasaMenuManager>();
+        }
+
+        if (m_StreetMapManager == null)
+        {
+            m_StreetMapManager = FindFirstObjectByType<StreetMapManager>();
+        }
     }
 
     void Start()
@@ -99,9 +110,19 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    private bool IsMenuOpen()
+    {
+        return m_MenuManager != null && m_MenuManager.GetViewFlag();
+    }
+
+    private bool IsMapOpen()
+    {
+        return m_StreetMapManager != null && m_StreetMapManager.IsOpen;
+    }
+
     public void InteractionHandler()
     {
-        if (m_isDead || m_MenuManager.GetViewFlag()) 
+        if (m_isDead || IsMenuOpen() || IsMapOpen()) 
         {
             return;
         }
@@ -153,7 +174,7 @@ public class PlayerController : MonoBehaviour
     // カメラがオンの状態で、カメラに映っているカイを捕獲する処理
     public void CaptureKaiProcess()
     {
-        if (m_isDead || m_MenuManager.GetViewFlag())
+        if (m_isDead || IsMenuOpen())
         {
             return;
         }
@@ -223,7 +244,7 @@ public class PlayerController : MonoBehaviour
 
     private void CoolDownCaptureProcess() 
     {
-        if (!m_captureCoolDown || m_MenuManager.GetViewFlag()) 
+        if (!m_captureCoolDown || IsMenuOpen()) 
         {
             return;
         }
@@ -243,7 +264,7 @@ public class PlayerController : MonoBehaviour
 
     public void MoveRayHandler() 
     {
-        if (m_isDead || m_MenuManager.GetViewFlag())
+        if (m_isDead || IsMenuOpen())
         {
             return;
         }
@@ -293,7 +314,7 @@ public class PlayerController : MonoBehaviour
 
     private void TryMove(Vector2Int direction)
     {
-        if (m_isDead || m_MenuManager.GetViewFlag()) 
+        if (m_isDead || IsMenuOpen()) 
         {
             return;
         }
