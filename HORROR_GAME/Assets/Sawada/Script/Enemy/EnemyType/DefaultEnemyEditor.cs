@@ -6,9 +6,9 @@ using UnityEngine;
 public class DefaultEnemyEditor : Editor
 {
     // 各列の固定幅
-    private const float DistanceWidth = 55f;
-    private const float SizeWidth = 120f;
-    private const float AdjustmentWidth = 120f;
+    private const float DistanceWidth = 45f;
+    private const float SizeWidth = 105f;
+    private const float AdjustmentWidth = 105f;
     private const float DeleteButtonWidth = 28f;
 
     // 列同士の余白
@@ -131,6 +131,7 @@ public class DefaultEnemyEditor : Editor
         GetColumnRects(
             rowRect,
             out Rect spriteRect,
+            out Rect animRect,
             out Rect distanceRect,
             out Rect sizeRect,
             out Rect adjustmentRect,
@@ -138,7 +139,8 @@ public class DefaultEnemyEditor : Editor
             out Rect separator1,
             out Rect separator2,
             out Rect separator3,
-            out Rect separator4);
+            out Rect separator4,
+            out Rect separator5);
 
         GUIStyle headerStyle = new GUIStyle(EditorStyles.miniBoldLabel)
         {
@@ -149,6 +151,11 @@ public class DefaultEnemyEditor : Editor
         EditorGUI.LabelField(
             spriteRect,
             "立ち絵",
+            headerStyle);
+
+        EditorGUI.LabelField(
+            animRect,
+            "アニメ",
             headerStyle);
 
         EditorGUI.LabelField(
@@ -170,6 +177,7 @@ public class DefaultEnemyEditor : Editor
         DrawSeparator(separator2);
         DrawSeparator(separator3);
         DrawSeparator(separator4);
+        DrawSeparator(separator5);
     }
 
     /// <summary>
@@ -182,6 +190,9 @@ public class DefaultEnemyEditor : Editor
 
         SerializedProperty spriteProperty =
             element.FindPropertyRelative("m_sprite");
+
+        SerializedProperty animProperty =
+            element.FindPropertyRelative("m_animationClip");
 
         SerializedProperty distanceProperty =
             element.FindPropertyRelative("m_distance");
@@ -199,6 +210,7 @@ public class DefaultEnemyEditor : Editor
         GetColumnRects(
             rowRect,
             out Rect spriteRect,
+            out Rect animRect,
             out Rect distanceRect,
             out Rect sizeRect,
             out Rect adjustmentRect,
@@ -206,11 +218,17 @@ public class DefaultEnemyEditor : Editor
             out Rect separator1,
             out Rect separator2,
             out Rect separator3,
-            out Rect separator4);
+            out Rect separator4,
+            out Rect separator5);
 
         EditorGUI.PropertyField(
             spriteRect,
             spriteProperty,
+            GUIContent.none);
+
+        EditorGUI.PropertyField(
+            animRect,
+            animProperty,
             GUIContent.none);
 
         EditorGUI.PropertyField(
@@ -232,6 +250,7 @@ public class DefaultEnemyEditor : Editor
         DrawSeparator(separator2);
         DrawSeparator(separator3);
         DrawSeparator(separator4);
+        DrawSeparator(separator5);
 
         if (GUI.Button(deleteRect, "－"))
         {
@@ -248,6 +267,7 @@ public class DefaultEnemyEditor : Editor
     private void GetColumnRects(
         Rect rowRect,
         out Rect spriteRect,
+        out Rect animRect,
         out Rect distanceRect,
         out Rect sizeRect,
         out Rect adjustmentRect,
@@ -255,14 +275,15 @@ public class DefaultEnemyEditor : Editor
         out Rect separator1,
         out Rect separator2,
         out Rect separator3,
-        out Rect separator4)
+        out Rect separator4,
+        out Rect separator5)
     {
         // 縦線の左右に余白があるため、1区切りにつき余白2個
         float totalSpacing =
-            ColumnSpace * 8f;
+            ColumnSpace * 10f;
 
         float totalSeparatorWidth =
-            SeparatorWidth * 4f;
+            SeparatorWidth * 5f;
 
         float fixedWidth =
             DistanceWidth +
@@ -272,8 +293,11 @@ public class DefaultEnemyEditor : Editor
             totalSpacing +
             totalSeparatorWidth;
 
-        float spriteWidth =
-            Mathf.Max(80f, rowRect.width - fixedWidth);
+        float flexibleWidth =
+            Mathf.Max(120f, rowRect.width - fixedWidth);
+
+        float spriteWidth = flexibleWidth * 0.45f;
+        float animWidth = flexibleWidth - spriteWidth;
 
         float x = rowRect.x;
 
@@ -287,8 +311,28 @@ public class DefaultEnemyEditor : Editor
         x += spriteWidth;
         x += ColumnSpace;
 
-        // Spriteと距離の間
+        // Spriteとアニメの間
         separator1 = new Rect(
+            x,
+            rowRect.y,
+            SeparatorWidth,
+            rowRect.height);
+
+        x += SeparatorWidth;
+        x += ColumnSpace;
+
+        // AnimationClip
+        animRect = new Rect(
+            x,
+            rowRect.y,
+            animWidth,
+            rowRect.height);
+
+        x += animWidth;
+        x += ColumnSpace;
+
+        // アニメと距離の間
+        separator2 = new Rect(
             x,
             rowRect.y,
             SeparatorWidth,
@@ -308,7 +352,7 @@ public class DefaultEnemyEditor : Editor
         x += ColumnSpace;
 
         // 距離とSizeの間
-        separator2 = new Rect(
+        separator3 = new Rect(
             x,
             rowRect.y,
             SeparatorWidth,
@@ -328,7 +372,7 @@ public class DefaultEnemyEditor : Editor
         x += ColumnSpace;
 
         // SizeとAdjustmentの間
-        separator3 = new Rect(
+        separator4 = new Rect(
             x,
             rowRect.y,
             SeparatorWidth,
@@ -348,7 +392,7 @@ public class DefaultEnemyEditor : Editor
         x += ColumnSpace;
 
         // Adjustmentと削除ボタンの間
-        separator4 = new Rect(
+        separator5 = new Rect(
             x,
             rowRect.y,
             SeparatorWidth,
@@ -400,6 +444,7 @@ public class DefaultEnemyEditor : Editor
         GetColumnRects(
             rowRect,
             out Rect spriteRect,
+            out Rect animRect,
             out Rect distanceRect,
             out Rect sizeRect,
             out Rect adjustmentRect,
@@ -407,7 +452,8 @@ public class DefaultEnemyEditor : Editor
             out Rect separator1,
             out Rect separator2,
             out Rect separator3,
-            out Rect separator4);
+            out Rect separator4,
+            out Rect separator5);
 
         // ＋ボタンを距離列の位置に表示
         Rect addButtonRect = new Rect(
@@ -438,6 +484,9 @@ public class DefaultEnemyEditor : Editor
         SerializedProperty spriteProperty =
             newElement.FindPropertyRelative("m_sprite");
 
+        SerializedProperty animProperty =
+            newElement.FindPropertyRelative("m_animationClip");
+
         SerializedProperty distanceProperty =
             newElement.FindPropertyRelative("m_distance");
 
@@ -448,9 +497,10 @@ public class DefaultEnemyEditor : Editor
             newElement.FindPropertyRelative("m_adjustment");
 
         spriteProperty.objectReferenceValue = null;
+        animProperty.objectReferenceValue = null;
         distanceProperty.intValue = 0;
         sizeProperty.vector2IntValue = Vector2Int.zero;
-        adjustmentProperty.vector2IntValue = Vector2Int.zero;
+        adjustmentProperty.vector2Value = Vector2.zero;
     }
 
     /// <summary>

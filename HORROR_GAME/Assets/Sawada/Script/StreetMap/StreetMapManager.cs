@@ -51,6 +51,8 @@ public class StreetMapManager : MonoBehaviour
 
     private void Update()
     {
+        if (TutorialUIController.IsTutorialOpen) return;
+
         if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
             Toggle();
 

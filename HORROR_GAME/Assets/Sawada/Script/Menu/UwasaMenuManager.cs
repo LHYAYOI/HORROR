@@ -46,6 +46,8 @@ public class UwasaMenuManager : MonoBehaviour
 
     private void Update()
     {
+        if (TutorialUIController.IsTutorialOpen) return;
+
         if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
             SetView();
     }

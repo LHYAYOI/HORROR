@@ -41,6 +41,8 @@ public class CameraController : MonoBehaviour
     float m_rotationY;
 
     Vector2 m_startRotation;
+    float m_baseYaw;
+    Coroutine m_rotationCoroutine;
 
     bool m_isRotating = false;
     bool m_isSwitchingCamera = false;
@@ -48,7 +50,9 @@ public class CameraController : MonoBehaviour
     private void Awake()
     {
         m_currentBatteryPercentage = m_maxBatteryPercentage;
-        m_startRotation = new Vector2(transform.rotation.eulerAngles.x, transform.rotation.eulerAngles.y);
+        m_baseYaw = NormalizeCardinalYaw(transform.rotation.eulerAngles.y);
+        m_startRotation = new Vector2(0f, m_baseYaw);
+        transform.rotation = GetBaseRotation();
     }
 
     private void Start()
@@ -77,7 +81,7 @@ public class CameraController : MonoBehaviour
         }
 
         //カメラオン
-        else if (m_cameraOnOffState == CAMERA_ON_OFF_STATE.OFF && !m_isSwitchingCamera && GetCurrentBatteryValue() > 0)
+        else if (m_cameraOnOffState == CAMERA_ON_OFF_STATE.OFF && !m_isSwitchingCamera && !m_isRotating && GetCurrentBatteryValue() > 0)
         {
             m_isSwitchingCamera = true;
 
@@ -122,7 +126,8 @@ public class CameraController : MonoBehaviour
 
                 CursorManager.instance.EnableCursor();
 
-                StartCoroutine(ResetToStartRotation());
+                StopCurrentRotationCoroutine();
+                m_rotationCoroutine = StartCoroutine(ResetToStartRotation());
 
                 break;
         }
@@ -160,19 +165,21 @@ public class CameraController : MonoBehaviour
 
     private void RotateCameraInputHandler()
     {
-        if (m_playerController.IsDead() || m_uiMenuManager.GetViewFlag() || IsRotating())
+        if (m_playerController.IsDead() || m_uiMenuManager.GetViewFlag() || IsRotating() || m_isSwitchingCamera)
         {
             return;
         }
 
         if (Input.GetKeyDown(KeyCode.D))
         {
-            StartCoroutine(RotateCameraRoutine(new Vector3(0, 90, 0)));
+            StopCurrentRotationCoroutine();
+            m_rotationCoroutine = StartCoroutine(RotateCameraRoutine(new Vector3(0, 90, 0)));
         }
 
         if (Input.GetKeyDown(KeyCode.A))
         {
-            StartCoroutine(RotateCameraRoutine(new Vector3(0, -90, 0)));
+            StopCurrentRotationCoroutine();
+            m_rotationCoroutine = StartCoroutine(RotateCameraRoutine(new Vector3(0, -90, 0)));
         }
     }
 
@@ -187,30 +194,66 @@ public class CameraController : MonoBehaviour
 
     public void InitFreeCamera()
     {
-        m_startRotation = new Vector2(transform.rotation.eulerAngles.x, transform.rotation.eulerAngles.y);
+        StopCurrentRotationCoroutine();
+        m_startRotation = new Vector2(0f, m_baseYaw);
 
         m_rotationY = 0;
         m_rotationX = 0;
     }
 
+    private float NormalizeCardinalYaw(float yaw)
+    {
+        return Mathf.Repeat(Mathf.Round(yaw / 90f) * 90f, 360f);
+    }
+
+    private Quaternion GetBaseRotation()
+    {
+        return Quaternion.Euler(0f, m_baseYaw, 0f);
+    }
+
+    private void StopCurrentRotationCoroutine()
+    {
+        if (m_rotationCoroutine != null)
+        {
+            StopCoroutine(m_rotationCoroutine);
+            m_rotationCoroutine = null;
+        }
+
+        m_isRotating = false;
+    }
+
     private IEnumerator ResetToStartRotation()
     {
+        Quaternion startRotation = transform.rotation;
+        Quaternion endRotation = GetBaseRotation();
+
+        if (Quaternion.Angle(startRotation, endRotation) < 0.001f)
+        {
+            transform.rotation = endRotation;
+            m_isRotating = false;
+            m_rotationCoroutine = null;
+            yield break;
+        }
+
+        m_isRotating = true;
+
         float elapsedTime = 0.0f;
+        const float resetDuration = 0.3f;
 
-        Quaternion rotation = transform.rotation;
-
-        while (elapsedTime < 0.3f)
+        while (elapsedTime < resetDuration)
         {
             elapsedTime += Time.deltaTime;
 
-            float rate = elapsedTime / 0.3f;
+            float rate = Mathf.Clamp01(elapsedTime / resetDuration);
 
-            Quaternion endRotation = Quaternion.Euler(m_startRotation.x, m_startRotation.y, 0);
-
-            transform.rotation = Quaternion.Slerp(rotation, endRotation, Easing.OutCubic(rate));
+            transform.rotation = Quaternion.Slerp(startRotation, endRotation, Easing.OutCubic(rate));
 
             yield return null;
         }
+
+        transform.rotation = endRotation;
+        m_isRotating = false;
+        m_rotationCoroutine = null;
     }
 
     public void FreeCameraRotationProcess()
@@ -284,19 +327,25 @@ public class CameraController : MonoBehaviour
         float elapsedTime = 0f;
 
         Quaternion startRotation = transform.rotation;
+        m_baseYaw = NormalizeCardinalYaw(m_baseYaw + rotationValue.y);
+        m_startRotation = new Vector2(0f, m_baseYaw);
+        Quaternion endRotation = GetBaseRotation();
 
         while (elapsedTime < m_rotationDuration)
         {
             elapsedTime += Time.deltaTime;
 
-            float rate = Easing.InOutCubic(elapsedTime / m_rotationDuration);
+            float t = m_rotationDuration > 0f ? Mathf.Clamp01(elapsedTime / m_rotationDuration) : 1f;
+            float rate = Easing.InOutCubic(t);
 
-            transform.rotation = startRotation * Quaternion.Euler(rotationValue.x * rate, rotationValue.y * rate, rotationValue.z * rate);
+            transform.rotation = Quaternion.Slerp(startRotation, endRotation, rate);
 
             yield return null;
         }
 
+        transform.rotation = endRotation;
         m_isRotating = false;
+        m_rotationCoroutine = null;
     }
 
     public void SetCameraSwitchingFlag(bool flag) 

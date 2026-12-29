@@ -68,6 +68,11 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (TutorialUIController.IsTutorialOpen)
+        {
+            return;
+        }
+
         CaptureKaiProcess();
 
         CoolDownCaptureProcess();
@@ -99,7 +104,7 @@ public class PlayerController : MonoBehaviour
 
     public void CameraInputHandler() 
     {
-        if (IsDead())
+        if (IsDead() || TutorialUIController.IsTutorialOpen)
         {
             return;
         }
@@ -122,7 +127,7 @@ public class PlayerController : MonoBehaviour
 
     public void InteractionHandler()
     {
-        if (m_isDead || IsMenuOpen() || IsMapOpen()) 
+        if (m_isDead || TutorialUIController.IsTutorialOpen || IsMenuOpen() || IsMapOpen()) 
         {
             return;
         }
@@ -264,7 +269,7 @@ public class PlayerController : MonoBehaviour
 
     public void MoveRayHandler() 
     {
-        if (m_isDead || IsMenuOpen())
+        if (m_isDead || TutorialUIController.IsTutorialOpen || IsMenuOpen())
         {
             return;
         }
@@ -314,7 +319,7 @@ public class PlayerController : MonoBehaviour
 
     private void TryMove(Vector2Int direction)
     {
-        if (m_isDead || IsMenuOpen()) 
+        if (m_isDead || TutorialUIController.IsTutorialOpen || IsMenuOpen()) 
         {
             return;
         }
@@ -394,11 +399,21 @@ public class PlayerController : MonoBehaviour
 
     public void CameraStateProcess() 
     {
+        if (TutorialUIController.IsTutorialOpen)
+        {
+            return;
+        }
+
         m_cameraController.CameraStateProcess();
     }
 
     public void MoveAreaInputHandler()
     {
+        if (TutorialUIController.IsTutorialOpen)
+        {
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.Space))
         {
             StartCoroutine(MoveArea(new Vector2Int(m_currentAreaIndex.x, m_currentAreaIndex.y)));

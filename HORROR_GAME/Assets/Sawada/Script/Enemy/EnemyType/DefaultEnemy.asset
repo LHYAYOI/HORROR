@@ -13,16 +13,24 @@ MonoBehaviour:
   m_Name: DefaultEnemy
   m_EditorClassIdentifier: Assembly-CSharp::DefaultEnemy
   m_images:
-  - m_sprite: {fileID: 21300000, guid: e0e4c6b5df73bba488f6f3ed2fbebf25, type: 3}
+  - m_sprite: {fileID: 21300000, guid: 0b330e83cbacb49409bcad0957e34fdf, type: 3}
+    m_animationClip: {fileID: 7400000, guid: 7e216cf510d2db745970bb632561b63a, type: 2}
     m_distance: 1
     m_size: {x: 5, y: 5}
     m_adjustment: {x: 1, y: 0}
-  - m_sprite: {fileID: 21300000, guid: bcc8f7c98329b6f47ba50bdac6980824, type: 3}
+  - m_sprite: {fileID: 21300000, guid: 2b1a73dce6f30fe42a1e60bf49febdec, type: 3}
+    m_animationClip: {fileID: 7400000, guid: 6c5bc43d969539942803b09240f44bee, type: 2}
     m_distance: 2
     m_size: {x: 5, y: 5}
     m_adjustment: {x: 1, y: 0}
-  - m_sprite: {fileID: 21300000, guid: 2b70dc234fd5bca41b2cc4ea02c1c66c, type: 3}
-    m_distance: 100
+  - m_sprite: {fileID: 21300000, guid: eca598712271fd745aee148f455d8333, type: 3}
+    m_animationClip: {fileID: 7400000, guid: e47f3c0ecccdd7e44881ed649be1b07c, type: 2}
+    m_distance: 3
+    m_size: {x: 5, y: 5}
+    m_adjustment: {x: 1, y: 0}
+  - m_sprite: {fileID: 21300000, guid: c60df1b9a37739c449deddbe653f32ec, type: 3}
+    m_animationClip: {fileID: 7400000, guid: f69fbcdeb14245c439b68596dd33395f, type: 2}
+    m_distance: 4
     m_size: {x: 5, y: 5}
     m_adjustment: {x: 1, y: 0}
   m_speed: 2

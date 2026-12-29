@@ -113,8 +113,11 @@ public class EnemyManager : MonoBehaviour
     {
         foreach (GameObject enemy in m_spawnedEnemyList)
         {
+            EnemyObject enemyObject = enemy.GetComponent<EnemyObject>();
+            enemyObject.SetPositionFromPlayer();
+
             // プレイヤーから直線だったら
-            if (enemy.GetComponent<EnemyObject>().CheckPlayerInSight())
+            if (enemyObject.CheckPlayerInSight())
             {
                 enemy.GetComponent<EnemyController>().ViewSet();
             }

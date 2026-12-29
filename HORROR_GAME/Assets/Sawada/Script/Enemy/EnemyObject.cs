@@ -21,15 +21,29 @@ public class EnemyObject : MonoBehaviour
     bool m_checkHidePositionFlag = false;
     bool m_isChasingPlayer = false;
 
+    SpriteRenderer m_visualSpriteRenderer;
+    Animator m_visualAnimator;
+    AnimatorOverrideController m_overrideController;
+    AnimationClip m_baseAnimationClip;
+    AnimationClip m_currentAnimationClip;
+    bool m_needsAnimRestart = false;
+
 
     void Start()
     {
         m_enemyStateMachine = GetComponent<StateMachine>();
+        SetupVisualComponents();
         Debug.Log(m_enemyStateMachine);
     }
 
     private void Update()
     {
+        if (m_needsAnimRestart && m_visualAnimator != null && m_visualAnimator.isActiveAndEnabled)
+        {
+            m_visualAnimator.Play(0, 0, 0f);
+            m_needsAnimRestart = false;
+        }
+
         if (Keyboard.current.rKey.wasPressedThisFrame)
         {
             Debug.Log("P : " + m_playerController.GetCurrentIndex());
@@ -65,7 +79,60 @@ public class EnemyObject : MonoBehaviour
         m_currentAreaIndex = date.GetSpawnPosition();
         m_isChasingPlayer = false;
 
+        SetupVisualComponents();
         SetPositionFromPlayer();
+    }
+
+    private void SetupVisualComponents()
+    {
+        if (m_visualSpriteRenderer == null || m_visualAnimator == null)
+        {
+            Transform ghostTransform = transform.Find("ghost");
+            if (ghostTransform != null)
+            {
+                if (m_visualSpriteRenderer == null)
+                {
+                    m_visualSpriteRenderer = ghostTransform.GetComponentInChildren<SpriteRenderer>(true);
+                }
+
+                if (m_visualAnimator == null)
+                {
+                    m_visualAnimator = ghostTransform.GetComponentInChildren<Animator>(true);
+                }
+            }
+            else
+            {
+                if (m_visualSpriteRenderer == null)
+                {
+                    m_visualSpriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+                }
+
+                if (m_visualAnimator == null)
+                {
+                    m_visualAnimator = GetComponentInChildren<Animator>(true);
+                }
+            }
+        }
+
+        if (m_visualAnimator != null && m_overrideController == null && m_visualAnimator.runtimeAnimatorController != null)
+        {
+            if (m_visualAnimator.runtimeAnimatorController is AnimatorOverrideController existingOverride)
+            {
+                m_overrideController = new AnimatorOverrideController(existingOverride.runtimeAnimatorController);
+            }
+            else
+            {
+                m_overrideController = new AnimatorOverrideController(m_visualAnimator.runtimeAnimatorController);
+            }
+
+            AnimationClip[] clips = m_overrideController.runtimeAnimatorController.animationClips;
+            if (clips != null && clips.Length > 0)
+            {
+                m_baseAnimationClip = clips[0];
+            }
+
+            m_visualAnimator.runtimeAnimatorController = m_overrideController;
+        }
     }
 
     // 瞬間移動
@@ -122,12 +189,23 @@ public class EnemyObject : MonoBehaviour
             -forward.x
         );
 
-        return right * m_defaultEnemy.GetImage(m_playerController.GetCurrentIndex(), m_currentAreaIndex).Adjustment.x
-             + forward * m_defaultEnemy.GetImage(m_playerController.GetCurrentIndex(), m_currentAreaIndex).Adjustment.y;
+        DefaultEnemy.DistanceImageData imageData = m_defaultEnemy.GetImage(m_playerController.GetCurrentIndex(), m_currentAreaIndex);
+        if (imageData == null)
+        {
+            return Vector3.zero;
+        }
+
+        return right * imageData.Adjustment.x
+             + forward * imageData.Adjustment.y;
     }
     // Playerから見た出現場所
     public void SetPositionFromPlayer()
     {
+        if (m_playerController == null || m_defaultEnemy == null)
+        {
+            return;
+        }
+
         //Vector2Int distance = m_playerController.GetCurrentIndex() - m_currentAreaIndex;
         Vector2Int distance = m_currentAreaIndex - m_playerController.GetCurrentIndex();
 
@@ -137,12 +215,77 @@ public class EnemyObject : MonoBehaviour
         // 回転
         Vector3 direction = m_playerController.gameObject.transform.position - transform.position;
         if (direction.sqrMagnitude > 0.000001f) transform.rotation = Quaternion.LookRotation(direction);
+
+        DefaultEnemy.DistanceImageData imageData = m_defaultEnemy.GetImage(m_playerController.GetCurrentIndex(), m_currentAreaIndex);
+        if (imageData == null)
+        {
+            return;
+        }
+
         // 大きさ
-        GetComponent<BoxCollider>().size = new(m_defaultEnemy.GetImage(m_playerController.GetCurrentIndex(), m_currentAreaIndex).Size.x, m_defaultEnemy.GetImage(m_playerController.GetCurrentIndex(), m_currentAreaIndex).Size.y, 1);
-        // 画像
-        //transform.Find("ghost").GetComponent<SpriteRenderer>().sprite = m_defaultEnemy.GetImage(m_playerController.GetCurrentIndex(), m_currentAreaIndex).Sprite;
+        BoxCollider boxCollider = GetComponent<BoxCollider>();
+        if (boxCollider != null)
+        {
+            boxCollider.size = new(imageData.Size.x, imageData.Size.y, 1);
+        }
+
+        // 距離別の画像・アニメーションを切り替え
+        ApplyDistanceVisual(imageData);
 
         //Debug.Log(m_currentAreaIndex + " - " + m_playerController.GetCurrentIndex() + " = " + distance + "  のポジション");
+    }
+
+    private void ApplyDistanceVisual(DefaultEnemy.DistanceImageData imageData)
+    {
+        SetupVisualComponents();
+
+        if (imageData.AnimationClip != null &&
+            m_visualAnimator != null &&
+            m_overrideController != null &&
+            m_baseAnimationClip != null)
+        {
+            if (m_visualSpriteRenderer != null && imageData.Sprite != null)
+            {
+                m_visualSpriteRenderer.sprite = imageData.Sprite;
+            }
+
+            if (m_currentAnimationClip != imageData.AnimationClip)
+            {
+                m_overrideController[m_baseAnimationClip] = imageData.AnimationClip;
+                m_currentAnimationClip = imageData.AnimationClip;
+                m_visualAnimator.enabled = true;
+
+                if (m_visualAnimator.isActiveAndEnabled)
+                {
+                    m_visualAnimator.Play(0, 0, 0f);
+                    m_needsAnimRestart = false;
+                }
+                else
+                {
+                    m_needsAnimRestart = true;
+                }
+            }
+            else if (!m_visualAnimator.enabled)
+            {
+                m_visualAnimator.enabled = true;
+            }
+
+            return;
+        }
+
+        // アニメーション未設定時は静止画にフォールバック
+        m_currentAnimationClip = null;
+        m_needsAnimRestart = false;
+
+        if (m_visualAnimator != null)
+        {
+            m_visualAnimator.enabled = false;
+        }
+
+        if (m_visualSpriteRenderer != null && imageData.Sprite != null)
+        {
+            m_visualSpriteRenderer.sprite = imageData.Sprite;
+        }
     }
     
     public void MoveEnemy_02()

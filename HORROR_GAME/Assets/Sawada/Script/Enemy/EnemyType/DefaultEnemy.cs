@@ -13,11 +13,13 @@ public class DefaultEnemy : ScriptableObject
     public class DistanceImageData
     {
         [SerializeField] private Sprite m_sprite;
+        [SerializeField] private AnimationClip m_animationClip;
         [SerializeField] private int m_distance;
         [SerializeField] private Vector2Int m_size;
         [SerializeField] private Vector2 m_adjustment;
 
         public Sprite Sprite => m_sprite;
+        public AnimationClip AnimationClip => m_animationClip;
         public int Distance => m_distance;
         public Vector2Int Size => m_size;
         public Vector2 Adjustment => m_adjustment;
@@ -87,7 +89,7 @@ public class DefaultEnemy : ScriptableObject
 
         foreach (DistanceImageData imageData in m_images)
         {
-            if (imageData.Sprite == null)
+            if (imageData == null || (imageData.Sprite == null && imageData.AnimationClip == null))
             {
                 continue;
             }
@@ -100,10 +102,28 @@ public class DefaultEnemy : ScriptableObject
             }
         }
 
-        // 条件に合うものがなければ先頭画像を返す
+        // 条件に合うものがなければ最も近い距離（最小距離）のデータを返す
         if (result == null && m_images.Count > 0)
         {
-            result = m_images[0];
+            int minDistance = int.MaxValue;
+            foreach (DistanceImageData imageData in m_images)
+            {
+                if (imageData == null || (imageData.Sprite == null && imageData.AnimationClip == null))
+                {
+                    continue;
+                }
+
+                if (imageData.Distance < minDistance)
+                {
+                    minDistance = imageData.Distance;
+                    result = imageData;
+                }
+            }
+
+            if (result == null)
+            {
+                result = m_images[0];
+            }
         }
 
         return result;
