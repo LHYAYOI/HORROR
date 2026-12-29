@@ -21,6 +21,10 @@ public class PlayerController : MonoBehaviour
     [Header("カメラ周りの設定")]
     [SerializeField] CameraController m_cameraController;
 
+    public float FacingYaw => m_cameraController != null
+        ? m_cameraController.transform.eulerAngles.y
+        : transform.eulerAngles.y;
+
     [SerializeField] LayerMask m_layerMask;
     [SerializeField] LayerMask m_ignoreMoveLayerMask;
     [SerializeField] LayerMask m_captureLayerMask;
