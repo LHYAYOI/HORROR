@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class UwasaMenuManager : MonoBehaviour
 {
@@ -22,12 +23,22 @@ public class UwasaMenuManager : MonoBehaviour
     private bool m_viewMode;
     private bool m_useMenuClip;
     private float m_frame;
+    private Image m_maskImage;
+    private float m_maskAlpha;
 
     private void Awake()
     {
         m_useMenuClip = m_menuAnimator != null && m_menuClip != null;
         if (m_useMenuClip)
         {
+            // menu.anim のフェードを適用する前に、Inspector の不透明度を保存する。
+            if (m_objects != null)
+            {
+                var mask = m_objects.transform.Find("mask");
+                if (mask != null && mask.TryGetComponent(out m_maskImage))
+                    m_maskAlpha = m_maskImage.color.a;
+            }
+
             // SampleAnimationだけで値を適用し、Animatorの自動再生による上書きを防ぐ。
             m_menuAnimator.enabled = false;
             if (m_animator != null && m_animator != m_menuAnimator)
@@ -95,6 +106,11 @@ public class UwasaMenuManager : MonoBehaviour
     private void SampleFrame()
     {
         m_menuClip.SampleAnimation(m_menuAnimator.gameObject, m_frame / m_menuClip.frameRate);
+        if (m_maskImage == null) return;
+
+        var color = m_maskImage.color;
+        color.a = Mathf.Clamp01(color.a) * m_maskAlpha;
+        m_maskImage.color = color;
     }
 
     private void OnDisable()

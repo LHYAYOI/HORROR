@@ -118,7 +118,14 @@ public class StreetMapPlayerPoints : MonoBehaviour
         m_footPrint.gameObject.SetActive(nextPoint != null);
         if (nextPoint == null) return;
 
-        if (m_selectedPoint != null && nextPoint != m_selectedPoint)
+        if (m_selectedPoint == null)
+        {
+            // 地図の上はワールドの -X（Yaw 270°）。右旋回は地図上で時計回り。
+            const float mapUpYaw = 270f;
+            float angle = mapUpYaw - m_player.FacingYaw;
+            m_footPrint.localRotation = Quaternion.AngleAxis(angle, Vector3.forward) * m_upRotation;
+        }
+        else if (nextPoint != m_selectedPoint)
         {
             Vector2 direction = nextPoint.localPosition - m_selectedPoint.localPosition;
             if (direction.sqrMagnitude > 0.0001f)
