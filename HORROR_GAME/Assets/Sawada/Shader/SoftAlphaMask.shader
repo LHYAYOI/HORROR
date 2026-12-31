@@ -70,65 +70,17 @@ Shader "UI/SoftAlphaMask"
                 fixed4 col =
                     tex2D(_MainTex, i.uv) * i.color;
 
-                float2 uv = i.uv;
+                // The circular mask already contains the base opacity.
+                // Feather only widens the inward fade, never moving the UVs.
+                float maskAlpha = tex2D(_MaskTex, i.uv).a;
+                float distanceToEdge = 1.0 - length(i.uv * 2.0 - 1.0);
+                float width = saturate(_Feather);
+                float fade = width > 0.0
+                    ? smoothstep(0.0, max(width, 0.00001), distanceToEdge)
+                    : 1.0;
 
-                // 元のマスク
-                float center =
-                    tex2D(_MaskTex, uv).a;
-
-                // 周囲のAlphaを取得
-                float mask = 0;
-
-                mask += tex2D(
-                    _MaskTex,
-                    uv + float2(-_Feather, -_Feather)
-                ).a;
-
-                mask += tex2D(
-                    _MaskTex,
-                    uv + float2(0, -_Feather)
-                ).a;
-
-                mask += tex2D(
-                    _MaskTex,
-                    uv + float2(_Feather, -_Feather)
-                ).a;
-
-
-                mask += tex2D(
-                    _MaskTex,
-                    uv + float2(-_Feather, 0)
-                ).a;
-
-                mask += center;
-
-                mask += tex2D(
-                    _MaskTex,
-                    uv + float2(_Feather, 0)
-                ).a;
-
-
-                mask += tex2D(
-                    _MaskTex,
-                    uv + float2(-_Feather, _Feather)
-                ).a;
-
-                mask += tex2D(
-                    _MaskTex,
-                    uv + float2(0, _Feather)
-                ).a;
-
-                mask += tex2D(
-                    _MaskTex,
-                    uv + float2(_Feather, _Feather)
-                ).a;
-
-                mask /= 9.0;
-
-                // 元々マスク外だった場所は表示しない
-                mask *= center;
-
-                col.a *= mask;
+                // Match the original opacity at Feather = 0.
+                col.a *= maskAlpha * maskAlpha * fade;
 
                 return col;
             }
