@@ -1,6 +1,6 @@
 //
-//ƒXƒe[ƒgƒ}ƒVƒ“
-//à_“cƒ‹ƒCƒX
+//ã‚¹ãƒ†ãƒ¼ãƒˆãƒã‚·ãƒ³
+//æ¿±ç”°ãƒ«ã‚¤ã‚¹
 //
 
 using System.Collections.Generic;
@@ -39,17 +39,38 @@ public class StateMachine : MonoBehaviour
         }
     }
 
-    // ƒXƒe[ƒg’Ç‰Á   // •ÏX ’Ç‰Á
+    // ã‚¹ãƒ†ãƒ¼ãƒˆè¿½åŠ    // å¤‰æ›´ è¿½åŠ 
     public void AddState(StateBase state)
     {
+        if (state == null)
+        {
+            return;
+        }
+
+        if (m_stateList == null)
+        {
+            m_stateList = new List<StateBase>();
+        }
+
         state.SetStateMachine(this);
         state.SetStateOwner(this.gameObject);
         state.Awake();
         state.Start();
+
+        for (int i = 0; i < m_stateList.Count; i++)
+        {
+            if (m_stateList[i] == state ||
+                (m_stateList[i] != null && m_stateList[i].GetStateName() == state.GetStateName()))
+            {
+                m_stateList[i] = state;
+                return;
+            }
+        }
+
         m_stateList.Add(state);
     }
 
-    //ƒXƒe[ƒgØ‚è‘Ö‚¦
+    //ã‚¹ãƒ†ãƒ¼ãƒˆåˆ‡ã‚Šæ›¿ãˆ
     public void ChangeState(string stateName)
     {
         if (m_currentState != null)
@@ -57,7 +78,7 @@ public class StateMachine : MonoBehaviour
             m_currentState.ExitState();
         }
 
-        //–¼‘O‚Æˆê’v‚µ‚½‚à‚Ì‚Æ“ü‚ê‘Ö‚¦
+        //åå‰ã¨ä¸€è‡´ã—ãŸã‚‚ã®ã¨å…¥ã‚Œæ›¿ãˆ
         foreach (StateBase state in m_stateList)
         {
             if (state != null) 
@@ -77,7 +98,7 @@ public class StateMachine : MonoBehaviour
         }
     }
 
-    //ƒXƒe[ƒgØ‚è‘Ö‚¦i—v‘f”Ô†‚Åw’èj
+    //ã‚¹ãƒ†ãƒ¼ãƒˆåˆ‡ã‚Šæ›¿ãˆï¼ˆè¦ç´ ç•ªå·ã§æŒ‡å®šï¼‰
     public void ChangeState(int stateIndex)
     {
         if (stateIndex >= m_stateList.Count || stateIndex < 0) 
@@ -98,7 +119,7 @@ public class StateMachine : MonoBehaviour
         }
     }
 
-    //‘O‚ÌƒXƒe[ƒg‚ÉˆÚs
+    //å‰ã®ã‚¹ãƒ†ãƒ¼ãƒˆã«ç§»è¡Œ
     public void ChangeToPreviousState()
     {
         if (m_currentState != null)
@@ -108,14 +129,14 @@ public class StateMachine : MonoBehaviour
 
         SwapState(m_previousState);
 
-        //¡i‘O‚ÌjƒXƒe[ƒg‚ğŠJn
+        //ä»Šï¼ˆå‰ã®ï¼‰ã‚¹ãƒ†ãƒ¼ãƒˆã‚’é–‹å§‹
         if (m_currentState != null)
         {
             m_currentState.EnterState();
         }
     }
 
-    //Ÿ‚Ì—v‘f”Ô†‚ÌƒXƒe[ƒg‚ÉˆÚs
+    //æ¬¡ã®è¦ç´ ç•ªå·ã®ã‚¹ãƒ†ãƒ¼ãƒˆã«ç§»è¡Œ
     public void ChangeToNextIndexState() 
     {
         int currentIndex = m_stateList.IndexOf(m_currentState);
@@ -139,7 +160,7 @@ public class StateMachine : MonoBehaviour
         }
     }
 
-    //‘O‚Ì—v‘f”Ô†‚ÌƒXƒe[ƒg‚ÉˆÚs
+    //å‰ã®è¦ç´ ç•ªå·ã®ã‚¹ãƒ†ãƒ¼ãƒˆã«ç§»è¡Œ
     public void ChangeToPreviousIndexState()
     {
         int currentIndex = m_stateList.IndexOf(m_currentState);
@@ -165,7 +186,7 @@ public class StateMachine : MonoBehaviour
 
     public StateBase GetCurrentState() { return m_currentState; }
 
-    //ƒXƒe[ƒg‚ğØ‚è‘Ö‚¦‚é
+    //ã‚¹ãƒ†ãƒ¼ãƒˆã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
     private void SwapState(StateBase state) 
     {
         if (m_currentState == state) 

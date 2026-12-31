@@ -149,11 +149,14 @@ public class DefaultEnemy : ScriptableObject
 
             case SearchMethod.line:
                 {
+                    if (currentPosi == targetPosi)
+                    {
+                        return true;
+                    }
+
                     // 同じ縦横
                     if (currentPosi.x == targetPosi.x || currentPosi.y == targetPosi.y)
                     {
-                        List<AreaController> areaData = mapData.GetAreaData();
-
                         // ターゲット方向
                         Vector2Int diff = targetPosi - currentPosi;
 
@@ -167,10 +170,10 @@ public class DefaultEnemy : ScriptableObject
                             // マップ範囲外
                             if (checkPosi.x < 0 || checkPosi.x >= mapData.GetWidth() || checkPosi.y < 0 || checkPosi.y >= mapData.GetHeight()) return false;
 
-                            int targetIndex = checkPosi.y * mapData.GetWidth() + checkPosi.x;
+                            AreaController area = mapData.GetArea(checkPosi);
 
                             // 壁がある
-                            if (areaData[targetIndex] == null) return false;
+                            if (area == null || area.GetAreaType() == AREA_TYPE.WALL) return false;
 
                             checkPosi += direction;
                         }

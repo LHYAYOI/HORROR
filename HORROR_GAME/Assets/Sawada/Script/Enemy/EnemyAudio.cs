@@ -9,7 +9,28 @@ public class EnemyAudio : MonoBehaviour
     [Header("距離減衰")]
     [SerializeField] float m_distanceDecay;
 
-    private void Start()
+    private void Awake()
+    {
+        if (m_audioSource == null)
+        {
+            m_audioSource = GetComponent<AudioSource>();
+        }
+    }
+
+    private void OnEnable()
+    {
+        PlayHorrorAudio();
+    }
+
+    private void OnDisable()
+    {
+        if (m_audioSource != null && m_audioSource.isPlaying)
+        {
+            m_audioSource.Stop();
+        }
+    }
+
+    private void PlayHorrorAudio()
     {
         if (!m_audioSource || !m_horrorAudio) return;
 
@@ -17,6 +38,9 @@ public class EnemyAudio : MonoBehaviour
         m_audioSource.loop = m_horrorAudio.IsLoop();
         m_audioSource.volume = m_horrorAudio.GetVolume();
 
-        m_audioSource.Play();
+        if (m_audioSource.clip != null && !m_audioSource.isPlaying)
+        {
+            m_audioSource.Play();
+        }
     }
 }
