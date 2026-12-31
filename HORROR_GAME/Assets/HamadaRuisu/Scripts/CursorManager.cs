@@ -55,17 +55,24 @@ public class CursorManager : MonoBehaviour
 
     public void ChangeCursorImage(CURSOR_TYPE type, string interactText = null)
     {
+        if (type == CURSOR_TYPE.DEFAULT && m_cursorType == CURSOR_TYPE.DEFAULT)
+        {
+            return;
+        }
+
         m_cursorType = type;
 
         switch (m_cursorType)
         {
             case CURSOR_TYPE.DEFAULT:
                 {
+                    m_cursorAnimator.ResetTrigger("Interact");
                     m_cursorAnimator.SetTrigger("UnInteract");
                     break;
                 }
             case CURSOR_TYPE.INTERACTION_HIDE_SPOT:
                 {
+                    m_cursorAnimator.ResetTrigger("UnInteract");
                     m_cursorAnimator.SetTrigger("Interact");
                     m_cursorText.text = string.IsNullOrEmpty(interactText) ? "隠れる" : interactText;
                     break;
@@ -73,6 +80,7 @@ public class CursorManager : MonoBehaviour
 
             case CURSOR_TYPE.EXIT_HIDE:
                 {
+                    m_cursorAnimator.ResetTrigger("UnInteract");
                     m_cursorAnimator.SetTrigger("Interact");
                     m_cursorText.text = "出る";
                     break;

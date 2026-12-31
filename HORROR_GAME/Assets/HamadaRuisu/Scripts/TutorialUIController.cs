@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -46,10 +47,10 @@ public class TutorialUIController : MonoBehaviour
     [SerializeField] private bool m_muteVideo = true;
     [SerializeField] private TMP_Text m_descriptionText;
 
-    [Header("BGM")]
-    [SerializeField] private AudioSource m_bgmAudioSource;
-    [SerializeField] private AudioClip m_tutorialBgm;
-    [SerializeField, Range(0f, 1f)] private float m_bgmVolume = 1f;
+    [Header("フェードイン設定")]
+    [SerializeField] private CanvasGroup m_tutorialCanvasGroup;
+    [SerializeField, Min(0f)] private float m_showDelay = 2f;
+    [SerializeField, Min(0f)] private float m_fadeInDuration = 0.6f;
 
     [Header("操作ボタン")]
     [SerializeField] private Button m_prevButton;
@@ -73,12 +74,22 @@ public class TutorialUIController : MonoBehaviour
     private RenderTexture m_videoRenderTexture;
     private Vector2 m_videoMaxSize = new Vector2(580f, 340f);
     private VideoClip m_preparingClip;
+    private Coroutine m_showCoroutine;
 
     private void Awake()
     {
         if (m_tutorialRoot == null)
         {
             m_tutorialRoot = gameObject;
+        }
+
+        if (m_tutorialCanvasGroup == null && m_tutorialRoot != null)
+        {
+            m_tutorialCanvasGroup = m_tutorialRoot.GetComponent<CanvasGroup>();
+            if (m_tutorialCanvasGroup == null)
+            {
+                m_tutorialCanvasGroup = m_tutorialRoot.AddComponent<CanvasGroup>();
+            }
         }
 
         if (m_tutorialVideoImage != null)
@@ -88,11 +99,15 @@ public class TutorialUIController : MonoBehaviour
         }
 
         SetupVideoPlayer();
-        SetupBgmAudioSource();
 
         if (m_pages != null && m_pages.Count > 0)
         {
             IsTutorialOpen = true;
+            SetCanvasGroupState(0f, false);
+            if (m_tutorialRoot != null && m_tutorialRoot != gameObject)
+            {
+                m_tutorialRoot.SetActive(false);
+            }
         }
     }
 
@@ -106,12 +121,18 @@ public class TutorialUIController : MonoBehaviour
             return;
         }
 
-        ShowTutorial();
+        StartDelayedShowTutorial();
     }
 
     private void OnDestroy()
     {
         IsTutorialOpen = false;
+
+        if (m_showCoroutine != null)
+        {
+            StopCoroutine(m_showCoroutine);
+            m_showCoroutine = null;
+        }
 
         if (m_videoPlayer != null)
         {
@@ -119,61 +140,70 @@ public class TutorialUIController : MonoBehaviour
         }
 
         StopVideo();
-        StopTutorialBgm();
         ReleaseVideoRenderTexture();
     }
 
-    private void SetupBgmAudioSource()
+    private void SetCanvasGroupState(float alpha, bool interactable)
     {
-        if (m_bgmAudioSource == null)
-        {
-            m_bgmAudioSource = GetComponent<AudioSource>();
-        }
-
-        if (m_bgmAudioSource == null)
+        if (m_tutorialCanvasGroup == null)
         {
             return;
         }
 
-        m_bgmAudioSource.playOnAwake = false;
-        m_bgmAudioSource.loop = true;
-        m_bgmAudioSource.spatialBlend = 0f;
+        m_tutorialCanvasGroup.alpha = alpha;
+        m_tutorialCanvasGroup.interactable = interactable;
+        m_tutorialCanvasGroup.blocksRaycasts = interactable;
     }
 
-    private void PlayTutorialBgm()
+    private void StartDelayedShowTutorial()
     {
-        if (m_bgmAudioSource == null)
+        if (m_showCoroutine != null)
         {
-            return;
+            StopCoroutine(m_showCoroutine);
         }
 
-        AudioClip clip = m_tutorialBgm != null ? m_tutorialBgm : m_bgmAudioSource.clip;
-        if (clip == null)
-        {
-            return;
-        }
-
-        if (m_bgmAudioSource.clip != clip)
-        {
-            m_bgmAudioSource.clip = clip;
-        }
-
-        m_bgmAudioSource.loop = true;
-        m_bgmAudioSource.volume = m_bgmVolume;
-        m_bgmAudioSource.spatialBlend = 0f;
-
-        if (!m_bgmAudioSource.isPlaying)
-        {
-            m_bgmAudioSource.Play();
-        }
+        m_showCoroutine = StartCoroutine(ShowTutorialAfterDelayCoroutine());
     }
 
-    private void StopTutorialBgm()
+    private IEnumerator ShowTutorialAfterDelayCoroutine()
     {
-        if (m_bgmAudioSource != null && m_bgmAudioSource.isPlaying)
+        IsTutorialOpen = true;
+        SetCanvasGroupState(0f, false);
+
+        if (m_tutorialRoot != null && m_tutorialRoot != gameObject)
         {
-            m_bgmAudioSource.Stop();
+            m_tutorialRoot.SetActive(false);
         }
+
+        if (m_showDelay > 0f)
+        {
+            yield return new WaitForSecondsRealtime(m_showDelay);
+        }
+
+        ShowTutorial(m_fadeInDuration > 0f);
+
+        if (m_fadeInDuration > 0f && m_tutorialCanvasGroup != null)
+        {
+            float elapsed = 0f;
+            SetCanvasGroupState(0f, false);
+
+            while (elapsed < m_fadeInDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / m_fadeInDuration);
+                float eased = Mathf.SmoothStep(0f, 1f, t);
+                m_tutorialCanvasGroup.alpha = eased;
+                yield return null;
+            }
+
+            SetCanvasGroupState(1f, true);
+        }
+        else
+        {
+            SetCanvasGroupState(1f, true);
+        }
+
+        m_showCoroutine = null;
     }
 
     private void SetupVideoPlayer()
@@ -224,6 +254,11 @@ public class TutorialUIController : MonoBehaviour
 
     public void ShowTutorial()
     {
+        ShowTutorial(false);
+    }
+
+    private void ShowTutorial(bool startFadingIn)
+    {
         IsTutorialOpen = true;
         m_currentPageIndex = 0;
 
@@ -231,6 +266,8 @@ public class TutorialUIController : MonoBehaviour
         {
             m_tutorialRoot.SetActive(true);
         }
+
+        SetCanvasGroupState(startFadingIn ? 0f : 1f, !startFadingIn);
 
         if (CursorManager.instance != null)
         {
@@ -242,7 +279,6 @@ public class TutorialUIController : MonoBehaviour
             Cursor.visible = true;
         }
 
-        PlayTutorialBgm();
         UpdatePageView();
     }
 
@@ -259,7 +295,6 @@ public class TutorialUIController : MonoBehaviour
         }
 
         m_currentPageIndex--;
-        PlayTutorialBgm();
         UpdatePageView();
     }
 
@@ -276,15 +311,21 @@ public class TutorialUIController : MonoBehaviour
         }
 
         m_currentPageIndex++;
-        PlayTutorialBgm();
         UpdatePageView();
     }
 
     public void CloseTutorial()
     {
         IsTutorialOpen = false;
+
+        if (m_showCoroutine != null)
+        {
+            StopCoroutine(m_showCoroutine);
+            m_showCoroutine = null;
+        }
+
         StopVideo();
-        StopTutorialBgm();
+        SetCanvasGroupState(0f, false);
 
         if (m_tutorialRoot != null)
         {

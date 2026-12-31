@@ -39,6 +39,8 @@ public class EnemyManager : MonoBehaviour
             currentState.AutoMove();
             enemy.GetComponent<EnemyObject>().SetPositionFromPlayer();
         }
+
+        SetView();
     }
 
     // プレイヤーが隠れた時の処理
@@ -61,6 +63,8 @@ public class EnemyManager : MonoBehaviour
             currentState.AutoMove();
             enemyObject.SetPositionFromPlayer();
         }
+
+        SetView();
     }
 
     // いずれかのEnemyが隠れ場所を確認中か

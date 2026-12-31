@@ -115,6 +115,10 @@ public class StreetMapManager : MonoBehaviour
         if (!m_isVisible) m_framePosition = 0d;
         m_reverse = reverse;
         IsOpen = !reverse;
+        if (IsOpen && CursorManager.instance != null)
+        {
+            CursorManager.instance.ChangeCursorImage(CURSOR_TYPE.DEFAULT);
+        }
         if (m_handSprites == null)
         {
             m_handSprites = CreateSprites(m_handFrames);
