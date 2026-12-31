@@ -129,6 +129,10 @@ public class PlayerController : MonoBehaviour
     {
         if (m_isDead || TutorialUIController.IsTutorialOpen || IsMenuOpen() || IsMapOpen()) 
         {
+            if (CursorManager.instance != null)
+            {
+                CursorManager.instance.ChangeCursorImage(CURSOR_TYPE.DEFAULT);
+            }
             return;
         }
 
