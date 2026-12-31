@@ -16,10 +16,13 @@ public class EnemyObject : MonoBehaviour
     [SerializeField] Vector2Int m_targetPosition;
     [Header("追跡時の移動量確率（%）")]
     [SerializeField, Range(0f, 100f)] float m_chaseOneStepRate = 70f;
+    [Header("距離2以上からの急接近時に距離1で一度止まる猶予")]
+    [SerializeField] bool m_stopAtDistanceOneBeforeKill = true;
     StateMachine m_playerState;
     PlayerController m_playerController;
     bool m_checkHidePositionFlag = false;
     bool m_isChasingPlayer = false;
+    bool m_wasAdjacentToPlayer = false;
 
     SpriteRenderer m_visualSpriteRenderer;
     Animator m_visualAnimator;
@@ -78,8 +81,10 @@ public class EnemyObject : MonoBehaviour
         name = date.name;
         m_currentAreaIndex = date.GetSpawnPosition();
         m_isChasingPlayer = false;
+        m_wasAdjacentToPlayer = false;
 
         SetupVisualComponents();
+        NextPositionDecide();
         SetPositionFromPlayer();
     }
 
@@ -154,6 +159,7 @@ public class EnemyObject : MonoBehaviour
         }
 
         m_currentAreaIndex = destination;
+        m_wasAdjacentToPlayer = false;
         SetPositionFromPlayer();
         return true;
     }
@@ -290,38 +296,79 @@ public class EnemyObject : MonoBehaviour
     
     public void MoveEnemy_02()
     {
+        if (m_playerController == null || m_enemyMove == null || m_defaultEnemy == null)
+        {
+            return;
+        }
+
+        Vector2Int playerIndex = m_playerController.GetCurrentIndex();
+
+        // すでにプレイヤーと同じマスにいる場合は即座に接敵判定
+        if (m_currentAreaIndex == playerIndex)
+        {
+            HandlePlayerContact();
+            return;
+        }
+
+        int distanceToPlayerBeforeMove =
+            Mathf.Abs(playerIndex.x - m_currentAreaIndex.x) +
+            Mathf.Abs(playerIndex.y - m_currentAreaIndex.y);
+
+        // 目的地が侵入不可または未設定なら再決定
+        if (!CheckEnemyMovePosition(m_targetPosition))
+        {
+            NextPositionDecide();
+        }
+
         /*
          * 新しい最短経路 A*
          */
         // 現在地の周囲のマスから、一番Goalまで近いマスを選ぶ
         List<Vector2Int> path = m_enemyMove.FindPath(m_currentAreaIndex, m_targetPosition);
+        if (path == null || path.Count <= 1)
+        {
+            NextPositionDecide();
+            path = m_enemyMove.FindPath(m_currentAreaIndex, m_targetPosition);
+        }
+
         int moveSpeed = GetMoveSpeed();
         Vector2Int nextPosition = m_enemyMove.GetNextPosition(m_currentAreaIndex, path, moveSpeed);
 
-
         // ここに接敵判定
-        Vector2Int playerIndex = m_playerController.GetCurrentIndex();
         Vector2Int diff = nextPosition - m_currentAreaIndex;
         Vector2Int direction = new(Math.Sign(diff.x), Math.Sign(diff.y));
         int distance = Mathf.Abs(diff.x) + Mathf.Abs(diff.y);
         bool isContact = false;
+
         // 移動途中のマスも確認
         for (int i = 1; i <= distance; i++)
         {
             Vector2Int checkPosi = m_currentAreaIndex + direction * i;
 
-            if (checkPosi == playerIndex || checkPosi == m_targetPosition)
+            if (checkPosi == playerIndex)
+            {
+                // まだ距離1に接敵しておらず、2マス以上の距離から一気に距離0へ踏み込む場合は
+                // 1マス手前（距離1）で一度止めて猶予と距離1演出を見せる
+                if (m_stopAtDistanceOneBeforeKill &&
+                    !m_wasAdjacentToPlayer &&
+                    distanceToPlayerBeforeMove >= 2 &&
+                    i >= 2)
+                {
+                    nextPosition = m_currentAreaIndex + direction * (i - 1);
+                    isContact = false;
+                }
+                else
+                {
+                    nextPosition = checkPosi;
+                    isContact = true;
+                }
+                break;
+            }
+
+            if (checkPosi == m_targetPosition)
             {
                 nextPosition = checkPosi;
                 isContact = true;
-                //Debug.Log("離脱開始");
-                //Debug.Log("diff: " + diff);
-                //Debug.Log("direction: " + direction);
-                //Debug.Log("distance: " + distance);
-                //Debug.Log("checkPosi: " + checkPosi);
-                //Debug.Log("離脱終了");
-                //Debug.Log("m_targetPosition: " + m_targetPosition);
-                //Debug.Log("PlayerCurrentIndex: " + m_playerController.GetCurrentIndex());
                 break;
             }
         }
@@ -330,27 +377,47 @@ public class EnemyObject : MonoBehaviour
         Debug.Log($"E: {m_currentAreaIndex} -> {nextPosition}");
         m_currentAreaIndex = nextPosition;
 
+        int distanceToPlayerAfterMove =
+            Mathf.Abs(playerIndex.x - m_currentAreaIndex.x) +
+            Mathf.Abs(playerIndex.y - m_currentAreaIndex.y);
+
+        // 距離1に到達したか記録（3マス以上離れたらリセット）
+        if (distanceToPlayerAfterMove == 1)
+        {
+            m_wasAdjacentToPlayer = true;
+        }
+        else if (distanceToPlayerAfterMove >= 3)
+        {
+            m_wasAdjacentToPlayer = false;
+        }
 
         // 接敵・目的地到達時の処理
         if (isContact)
         {
             if (playerIndex == m_currentAreaIndex)
             {
-                //隠れてなければ殺す
-                if (m_playerState.GetCurrentState().GetStateName() != "HideState")
-                {
-                    Debug.Log("kill");
-                    m_playerController.KillPlayer();
-                }
-                else
-                {//隠れてたら確率で殺す
-                    JudgeHidePlayer();
-                }
+                HandlePlayerContact();
             }
             else
             {
                 NextPositionDecide();
             }
+        }
+    }
+
+    private void HandlePlayerContact()
+    {
+        if (m_playerState != null && m_playerState.GetCurrentState() != null &&
+            m_playerState.GetCurrentState().GetStateName() == "HideState")
+        {
+            // 隠れてたら確率で殺す
+            JudgeHidePlayer();
+        }
+        else
+        {
+            // 隠れてなければ殺す
+            Debug.Log("kill");
+            m_playerController.KillPlayer();
         }
     }
 
@@ -463,10 +530,26 @@ public class EnemyObject : MonoBehaviour
     // posiが侵入可能か否か
     private bool CheckEnemyMovePosition(Vector2Int posi)
     {
+        if (m_areaManager == null || m_defaultEnemy == null)
+        {
+            return false;
+        }
+
         MapData mapData = m_areaManager.GetMapData();
+        if (mapData == null)
+        {
+            return false;
+        }
+
+        AreaController targetArea = mapData.GetArea(posi);
+        if (targetArea == null || targetArea.GetAreaType() == AREA_TYPE.WALL)
+        {
+            return false;
+        }
+
         foreach (AreaController area in m_defaultEnemy.GetNoAreaData())
         {
-            if (area == mapData.GetArea(posi))
+            if (area == targetArea)
             {
                 return false;
             }
@@ -490,24 +573,42 @@ public class EnemyObject : MonoBehaviour
         else
         {
             m_isChasingPlayer = false;
-            MapData mapData = m_areaManager.GetMapData();
-            Vector2Int nextPosition = new(UnityEngine.Random.Range(0, mapData.GetWidth()), UnityEngine.Random.Range(0, mapData.GetHeight()));
-            int loopNum = 0;
-
-            while (true)
+            if (m_areaManager == null || m_areaManager.GetMapData() == null)
             {
-                // Areaが行動可能領域か?
-                if (CheckEnemyMovePosition(nextPosition))
+                return;
+            }
+
+            MapData mapData = m_areaManager.GetMapData();
+            List<Vector2Int> passableCandidates = new List<Vector2Int>();
+            List<Vector2Int> fallbackCandidates = new List<Vector2Int>();
+
+            for (int y = 0; y < mapData.GetHeight(); y++)
+            {
+                for (int x = 0; x < mapData.GetWidth(); x++)
                 {
-                    m_targetPosition = nextPosition;
-                    Debug.Log("NextPosi: " + m_targetPosition);
-                    break;
+                    Vector2Int pos = new Vector2Int(x, y);
+                    if (pos == m_currentAreaIndex || !CheckEnemyMovePosition(pos))
+                    {
+                        continue;
+                    }
+
+                    AreaController area = mapData.GetArea(pos);
+                    if (area != null && area.GetAreaType() == AREA_TYPE.PASSABLE)
+                    {
+                        passableCandidates.Add(pos);
+                    }
+                    else
+                    {
+                        fallbackCandidates.Add(pos);
+                    }
                 }
+            }
 
-                // 横にずらす
-                nextPosition = new(nextPosition.x % mapData.GetWidth(), nextPosition.x / mapData.GetWidth());
-
-                loopNum++;
+            List<Vector2Int> candidates = passableCandidates.Count > 0 ? passableCandidates : fallbackCandidates;
+            if (candidates.Count > 0)
+            {
+                m_targetPosition = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+                Debug.Log("NextPosi: " + m_targetPosition);
             }
         }
     }

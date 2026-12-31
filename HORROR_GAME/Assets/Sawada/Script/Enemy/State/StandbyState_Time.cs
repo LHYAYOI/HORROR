@@ -81,7 +81,15 @@ public class StandbyState_Time : EnemyStateBase
     public override void InitEnemyState(GameObject enemyObject)
     {
         m_enemyObject = enemyObject;
-        m_enemyManager = m_stateOwner.GetComponent<EnemyManager>();
+        if (m_enemyObject != null)
+        {
+            EnemyController enemyController = m_enemyObject.GetComponent<EnemyController>();
+            if (enemyController != null)
+            {
+                m_enemyManager = enemyController.GetEnemyManager();
+            }
+            m_object = m_enemyObject.GetComponent<EnemyObject>();
+        }
         Debug.Log(m_enemyManager);
     }
 

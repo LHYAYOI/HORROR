@@ -24,7 +24,7 @@ public class StandbyState_Turn : EnemyStateBase
 
     public override void EnterState()
     {
-
+        m_timer = 0;
     }
 
     public override void UpdateState()

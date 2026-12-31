@@ -11,9 +11,30 @@ public class EnemyMove : MonoBehaviour
     [SerializeField] private Vector2Int m_current;
     private List<AreaController> m_areaData;
 
+    private void Awake()
+    {
+        EnsureAreaData();
+    }
+
     private void Start()
     {
+        EnsureAreaData();
+    }
+
+    private bool EnsureAreaData()
+    {
+        if (m_areaManager == null)
+        {
+            m_areaManager = FindFirstObjectByType<AreaManager>();
+        }
+
+        if (m_areaManager == null || m_areaManager.GetMapData() == null)
+        {
+            return false;
+        }
+
         m_areaData = m_areaManager.GetMapData().GetAreaData();
+        return m_areaData != null && m_areaData.Count > 0;
     }
 
     private void Update()
@@ -57,6 +78,21 @@ public class EnemyMove : MonoBehaviour
 
     public List<Vector2Int> FindPath(Vector2Int start, Vector2Int goal)
     {
+        if (!EnsureAreaData())
+        {
+            return new List<Vector2Int>();
+        }
+
+        if (start == goal)
+        {
+            return new List<Vector2Int> { start };
+        }
+
+        if (!CanMove(goal))
+        {
+            return new List<Vector2Int>();
+        }
+
         List<Node> openList = new List<Node>();
 
         HashSet<Vector2Int> closedList = new HashSet<Vector2Int>();
@@ -165,9 +201,14 @@ public class EnemyMove : MonoBehaviour
     // 移動可能判定
     private bool CanMove(Vector2Int position)
     {
-        // 壁ではないか
-        int targetIndex = position.y/*y*/ * m_areaManager.GetMapData().GetWidth() + position.x/*x*/;
-        if (m_areaData[targetIndex] == null)
+        if (!EnsureAreaData())
+        {
+            return false;
+        }
+
+        MapData mapData = m_areaManager.GetMapData();
+        AreaController area = mapData.GetArea(position);
+        if (area == null || area.GetAreaType() == AREA_TYPE.WALL)
         {
             return false;
         }
